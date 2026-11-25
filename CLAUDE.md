@@ -1,0 +1,33 @@
+# KJST Student Portal — กฎของโปรเจกต์
+
+พอร์ทัลนักเรียน โรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี ลงชื่อเข้าใช้ครั้งเดียว ดูข้อมูลจากทุกระบบ
+เจ้าของ: ธนพันธ์ เพ็งสวัสดิ์ (หัวหน้ากลุ่มบริหารงานวิชาการ) · บัญชีเจ้าของข้อมูลและสคริปต์: panth427@kjst.ac.th
+
+## โครงสร้าง
+- `web/` หน้าเว็บ (GitHub Pages) — vanilla JS ES modules ไม่มี build step
+  - `js/app.js` router + หน้าจอ, `js/api.js` เรียก API, `js/ui.js` ตัวช่วย, `js/modules/*.js` 1 ไฟล์ต่อ 1 ระบบ
+- `gas/` Apps Script Web App (API) — push ด้วย clasp ผ่าน GitHub Actions
+  - `Main.js` router + Guard, `Auth.js`, `Session.js`, `Students.js`, `Modules.js`, `Home.js`, `Audit.js`, `Setup.js`, `modules/*.js`
+
+## กฎสำคัญ (ห้ามละเมิด)
+1. **PDPA**: ทุก action ที่ไม่ใช่ public ต้องผ่าน Guard ใน `Main.js` โมดูลใช้ `student` ที่ Guard ส่งให้เท่านั้น ห้ามรับรหัสนักเรียนจากหน้าเว็บ
+2. **เลขประจำตัวประชาชน** ใช้เปรียบเทียบตอนล็อกอินในเซิร์ฟเวอร์เท่านั้น ห้ามส่งไปหน้าเว็บ (ยกเว้น `maskNid_`) ห้ามเขียนลงล็อก
+3. ฐานข้อมูลนักเรียนกลาง (`CONFIG.CENTRAL_DB_ID`) **อ่านอย่างเดียว** อ้างคอลัมน์ด้วยชื่อหัวตาราง ห้ามอ้างด้วยตำแหน่ง
+4. รหัสผ่านเก็บเป็น hash เท่านั้น (`hashPassword_`) ห้ามเปลี่ยน `HASH_ROUNDS` หลังเปิดใช้จริง (รหัสเดิมจะใช้ไม่ได้)
+5. หน้าเว็บต้อง `esc()` ข้อความทุกตัวก่อนใส่ HTML
+6. ห้ามใส่ค่าลับใน repo (repo เป็น public) ค่าลับอยู่ใน Script Properties / GitHub Secrets
+7. ไฟล์โมดูลฝั่ง GAS ต้องขึ้นต้นด้วย `globalThis.KJST_MODULES = globalThis.KJST_MODULES || {};` (ลำดับโหลดไฟล์ไม่แน่นอน)
+
+## สไตล์
+- คอมเมนต์และข้อความภาษาไทย, ไฟล์ละไม่เกิน ~300 บรรทัด
+- ธีม navy-gold: #1E3A8A / #2563EB / #F59E0B / แดง #DC2626 / เขียว #059669, ฟอนต์ Prompt + Sarabun
+- ใช้คำทางการ: กลุ่มบริหารงานวิชาการ (ไม่ใช่ ฝ่ายวิชาการ)
+
+## เพิ่มระบบใหม่
+1. `gas/modules/Xxx.js` — `KJST_MODULES.xxx = { summary(s, cfg), detail(s, cfg, params) }`
+2. `web/js/modules/xxx.js` — `{ id, tab?, card(summary), page(data) }` แล้ว import ใน `web/js/modules/index.js`
+3. เพิ่ม/เปิด `enabled` ในชีต Modules ของ Portal_DB
+
+## Workflow
+แก้โค้ด → สรุปให้อาจารย์ → **รออาจารย์ยืนยัน** → commit + push main → Actions deploy อัตโนมัติ
+(web: Pages / gas: clasp push + update-deployment URL เดิม)

@@ -1,0 +1,48 @@
+# push โค้ด gas/ ขึ้น Apps Script แล้วอัปเดต deployment เดิม (URL ไม่เปลี่ยน)
+# ต้องตั้งค่าใน GitHub → Settings → Secrets and variables → Actions
+#   Secret   CLASPRC_JSON       เนื้อหาไฟล์ .clasprc.json ของบัญชี panth427@kjst.ac.th
+#   Variable GAS_DEPLOYMENT_ID  Deployment ID ของ Web App (ได้หลัง deploy ครั้งแรก)
+name: Deploy Apps Script API
+
+on:
+  push:
+    branches: [main]
+    paths: ['gas/**', '.github/workflows/gas-deploy.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: gas
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: ติดตั้ง clasp
+        run: npm install -g @google/clasp@3
+      - name: ใส่ข้อมูลล็อกอิน clasp
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          if [ -z "$CLASPRC_JSON" ]; then echo "::error::ยังไม่ได้ตั้ง secret CLASPRC_JSON"; exit 1; fi
+          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+      - name: clasp push
+        run: clasp push --force
+      - name: อัปเดต deployment (URL เดิม)
+        if: ${{ vars.GAS_DEPLOYMENT_ID != '' }}
+        env:
+          DEPLOYMENT_ID: ${{ vars.GAS_DEPLOYMENT_ID }}
+          MSG: ${{ github.sha }}
+        run: |
+          clasp update-deployment "$DEPLOYMENT_ID" --description "commit ${MSG:0:7}" \
+            || clasp deploy --deploymentId "$DEPLOYMENT_ID" --description "commit ${MSG:0:7}"
+      - name: ลบไฟล์ล็อกอิน
+        if: always()
+        run: rm -f ~/.clasprc.json

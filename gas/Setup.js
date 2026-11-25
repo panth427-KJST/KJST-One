@@ -1,0 +1,121 @@
+/**
+ * ============================================================
+ *  Setup.js — ตั้งค่าครั้งแรก (รันด้วยมือใน Apps Script Editor)
+ * ============================================================
+ *  setup()        สร้างสเปรดชีต Portal_DB + แท็บ + ค่าเริ่มต้น + PEPPER
+ *  setClientId()  ใส่ Google OAuth Client ID (แก้ค่าในฟังก์ชันก่อนรัน)
+ *  checkSetup()   ตรวจว่าตั้งค่าครบหรือยัง
+ *  รันซ้ำได้: แท็บที่มีอยู่แล้วจะไม่ถูกลบหรือเขียนทับ
+ * ============================================================
+ */
+
+const PORTAL_TABS = {
+  Settings: ['key', 'value', 'note'],
+  Home_Content: ['type', 'title', 'detail', 'date', 'url', 'show', 'order'],
+  Modules: ['module_id', 'name', 'icon', 'sheet_id', 'tab', 'enabled', 'grades', 'order', 'note'],
+  Credentials: ['student_id', 'pw_hash', 'salt', 'must_change', 'updated_at', 'last_login', 'reset', 'note'],
+  EditRequests: ['req_id', 'timestamp', 'student_id', 'field', 'old_value', 'new_value', 'reason', 'status', 'reviewed_by', 'reviewed_at'],
+  AuditLog: ['timestamp', 'student_id', 'action', 'module', 'method', 'result']
+};
+
+const DEFAULT_SETTINGS = [
+  ['school_name', 'โรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี', 'แสดงบนหน้าเว็บ'],
+  ['term', '2/2569', 'ภาคเรียนปัจจุบัน'],
+  ['maintenance', 'FALSE', 'TRUE = ปิดการเข้าถึงข้อมูลทั้งหมด (หน้า Home ยังเปิด)'],
+  ['password_login', 'TRUE', 'TRUE = เปิดล็อกอินด้วยเลข ปชช.'],
+  ['google_login', 'TRUE', 'TRUE = เปิดล็อกอินด้วย Google @kjst.ac.th'],
+  ['first_login_open', '', 'yyyy-mm-dd ถึง yyyy-mm-dd — ช่วงที่ใช้วันเกิดเป็นรหัสเริ่มต้นได้ (ว่าง = เปิดตลอด)'],
+  ['edit_open', '', 'yyyy-mm-dd วันเริ่มรับคำขอแก้ไขข้อมูล'],
+  ['edit_close', '', 'yyyy-mm-dd วันปิดรับคำขอแก้ไขข้อมูล'],
+  ['profile_fields', 'เลขประจำตัวนักเรียน,คำนำหน้า,ชื่อ,นามสกุล,ชั้น/ห้อง,เลขที่,อีเมลนักเรียน', 'ฟิลด์จากทะเบียนนักเรียนที่แสดงในหน้า ข้อมูลของฉัน (คั่นด้วย ,)'],
+  ['privacy_url', '', 'ลิงก์ประกาศความเป็นส่วนตัว (Privacy Notice)'],
+  ['contact', 'กลุ่มบริหารงานวิชาการ', 'ช่องทางติดต่อเมื่อลืมรหัสผ่าน']
+];
+
+const DEFAULT_HOME = [
+  ['banner', 'ยินดีต้อนรับสู่ KJST Student Portal', 'เข้าสู่ระบบครั้งเดียว ดูข้อมูลการเรียนได้ทุกระบบ', '', '', 'TRUE', 1],
+  ['news', 'ตัวอย่างประกาศ (แก้ไขได้ในชีต Home_Content)', '', '2026-11-25', '', 'TRUE', 1],
+  ['event', 'ตัวอย่างกิจกรรมในปฏิทิน', '', '2026-12-15', '', 'TRUE', 1],
+  ['link', 'เว็บไซต์โรงเรียน', '', '', 'https://www.kjst.ac.th', 'TRUE', 1]
+];
+
+const DEFAULT_MODULES = [
+  ['profile', 'ข้อมูลของฉัน', '👤', '', '', 'TRUE', 'ม.1-ม.6', 1, 'ฐานข้อมูลกลาง'],
+  ['attendance', 'เวลาเรียน', '📋', '', '', 'FALSE', 'ม.1-ม.6', 2, 'เฟส 2: e-Attendance'],
+  ['score', 'คะแนน', '📝', '', '', 'FALSE', 'ม.1-ม.6', 3, 'เฟส 2: e-Score'],
+  ['timetable', 'ตารางเรียน', '🗓️', '', '', 'FALSE', 'ม.1-ม.6', 4, 'เฟส 2: TimeTable + สอนแทน'],
+  ['shield', 'ความประพฤติ', '🛡️', '', '', 'FALSE', 'ม.1-ม.6', 5, 'เฟส 3: Shield (คะแนนปัจจุบัน, ระดับใบรับรอง, มาตรการ)']
+];
+
+function setup() {
+  const props = PropertiesService.getScriptProperties();
+  let ss;
+  const existing = props.getProperty('PORTAL_DB_ID');
+  if (existing) {
+    ss = SpreadsheetApp.openById(existing);
+  } else {
+    ss = SpreadsheetApp.create('Portal_DB — KJST Student Portal');
+    props.setProperty('PORTAL_DB_ID', ss.getId());
+  }
+
+  Object.keys(PORTAL_TABS).forEach(name => {
+    let sh = ss.getSheetByName(name);
+    if (!sh) {
+      sh = ss.insertSheet(name);
+      const headers = PORTAL_TABS[name];
+      sh.getRange(1, 1, 1, headers.length).setValues([headers])
+        .setFontWeight('bold').setBackground('#1E3A8A').setFontColor('#FFFFFF');
+      sh.setFrozenRows(1);
+      if (name === 'Credentials' || name === 'AuditLog' || name === 'EditRequests') {
+        sh.getRange('A:A').setNumberFormat('@'); // รหัสนักเรียนเป็นข้อความ
+        if (name === 'AuditLog') sh.getRange('B:B').setNumberFormat('@');
+        if (name === 'EditRequests') sh.getRange('C:C').setNumberFormat('@');
+      }
+      if (name === 'Settings') sh.getRange(2, 1, DEFAULT_SETTINGS.length, 3).setValues(DEFAULT_SETTINGS);
+      if (name === 'Home_Content') sh.getRange(2, 1, DEFAULT_HOME.length, 7).setValues(DEFAULT_HOME);
+      if (name === 'Modules') sh.getRange(2, 1, DEFAULT_MODULES.length, 9).setValues(DEFAULT_MODULES);
+    }
+  });
+  const blank = ss.getSheetByName('Sheet1') || ss.getSheetByName('ชีต1');
+  if (blank && ss.getSheets().length > 1) ss.deleteSheet(blank);
+
+  if (!props.getProperty('PEPPER')) {
+    props.setProperty('PEPPER', Utilities.getUuid() + Utilities.getUuid());
+  }
+
+  CacheService.getScriptCache().removeAll(['settings', 'home', 'modules']);
+  Logger.log('Portal_DB: ' + ss.getUrl());
+  return ss.getUrl();
+}
+
+/** แก้ค่า CLIENT_ID ด้านล่างแล้วรันฟังก์ชันนี้ 1 ครั้ง */
+function setClientId() {
+  const CLIENT_ID = 'ใส่_CLIENT_ID.apps.googleusercontent.com';
+  PropertiesService.getScriptProperties().setProperty('GOOGLE_CLIENT_ID', CLIENT_ID);
+  Logger.log('บันทึก GOOGLE_CLIENT_ID แล้ว');
+}
+
+function checkSetup() {
+  const p = PropertiesService.getScriptProperties();
+  const report = {
+    PORTAL_DB_ID: !!p.getProperty('PORTAL_DB_ID'),
+    PEPPER: !!p.getProperty('PEPPER'),
+    GOOGLE_CLIENT_ID: !!p.getProperty('GOOGLE_CLIENT_ID'),
+    central_db_readable: false,
+    national_id_column: false,
+    email_column: false
+  };
+  try {
+    const t = masterTable_();
+    report.central_db_readable = true;
+    report.national_id_column = t.idx[CONFIG.COL.NATIONAL_ID] >= 0;
+    report.email_column = t.idx[CONFIG.COL.EMAIL] >= 0;
+    report.students_active = t.rows.filter(r => r[t.idx[CONFIG.COL.STATUS]] === CONFIG.ACTIVE_STATUS).length;
+    report.with_national_id = t.rows.filter(r => r[t.idx[CONFIG.COL.STATUS]] === CONFIG.ACTIVE_STATUS && digits_(r[t.idx[CONFIG.COL.NATIONAL_ID]]).length === 13).length;
+    report.with_email = t.rows.filter(r => r[t.idx[CONFIG.COL.STATUS]] === CONFIG.ACTIVE_STATUS && String(r[t.idx[CONFIG.COL.EMAIL]]).indexOf('@') > 0).length;
+  } catch (e) {
+    report.error = e.message;
+  }
+  Logger.log(JSON.stringify(report, null, 2));
+  return report;
+}

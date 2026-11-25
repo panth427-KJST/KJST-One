@@ -1,0 +1,126 @@
+/* ============================================================
+   app.css — ธีม navy-gold ของระบบ KJST (มือถือเป็นหลัก)
+   ============================================================ */
+:root {
+  --navy: #1E3A8A; --blue: #2563EB; --gold: #F59E0B;
+  --red: #DC2626; --green: #059669;
+  --ink: #0F172A; --muted: #64748B; --line: #E2E8F0;
+  --bg: #F1F5F9; --card: #FFFFFF;
+  --navy-50: #EEF2FF; --gold-50: #FFFBEB;
+  --radius: 14px;
+  --max: 560px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: Sarabun, system-ui, sans-serif; font-size: 16px; line-height: 1.55;
+  color: var(--ink); background: var(--bg); min-height: 100vh;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+h2, h3, .t, .btn, .tag, .chip-btn, label, .tabbar, .banner b, .date, .n { font-family: Prompt, sans-serif; }
+h2 { font-size: 1.25rem; margin: 0 0 .3rem; color: var(--navy); }
+h3 { font-size: 1rem; margin: 0 0 .5rem; color: var(--navy); display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+a { color: var(--blue); }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.center { text-align: center; }
+[hidden] { display: none !important; }
+
+/* ---------- แถบบน ---------- */
+.appbar {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--navy); color: #fff;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.logo {
+  width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer; flex: none;
+  background: var(--gold); color: var(--navy); font: 700 14px Prompt, sans-serif;
+}
+.appbar-text { min-width: 0; flex: 1; }
+.appbar .t { font-weight: 600; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appbar .s { font-size: .78rem; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip-btn {
+  border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer;
+  background: var(--gold); color: #1E293B; font-weight: 600; font-size: .85rem;
+}
+.chip-btn.light { background: #fff; color: var(--navy); }
+
+/* ---------- เนื้อหา ---------- */
+.view { max-width: var(--max); margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; outline: none; }
+.page-title { margin: 4px 2px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.banner {
+  border-radius: 16px; color: #fff; padding: 16px;
+  background: linear-gradient(120deg, #1D4ED8, var(--navy));
+}
+.banner b { display: block; font-size: 1.05rem; }
+.banner small { opacity: .88; }
+.banner.gold { background: linear-gradient(120deg, #D97706, var(--gold)); margin-bottom: 10px; }
+
+.news { display: flex; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--line); color: inherit; text-decoration: none; }
+.news:first-of-type { border-top: 0; }
+.date { flex: none; width: 44px; text-align: center; background: var(--navy-50); color: var(--navy); border-radius: 8px; font-size: .72rem; padding: 3px 0; line-height: 1.2; }
+.date b { display: block; font-size: 1.05rem; }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #F1F5F9; }
+.kv:first-of-type { border-top: 0; }
+.kv span { color: var(--muted); }
+.kv b { text-align: right; font-weight: 600; }
+.tag { font-size: .75rem; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.tag-b { background: #DBEAFE; color: #1E40AF; }
+
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px;
+  text-align: left; color: inherit; text-decoration: none; font: inherit; cursor: pointer;
+}
+.tile.mod .ico { width: 34px; height: 34px; border-radius: 10px; background: var(--navy-50); display: grid; place-items: center; font-size: 18px; margin-bottom: 6px; }
+.tile .n { font-weight: 600; }
+.v-sm { font-family: Prompt, sans-serif; font-weight: 700; color: var(--navy); }
+
+/* ---------- ฟอร์ม ---------- */
+.form { display: flex; flex-direction: column; gap: 10px; }
+.form form { display: flex; flex-direction: column; gap: 8px; }
+label { font-size: .85rem; color: #475569; margin-top: 4px; }
+input {
+  font: inherit; padding: 11px 12px; border: 1px solid #CBD5E1; border-radius: 10px; background: #fff; width: 100%;
+}
+input:focus { outline: 2px solid var(--blue); border-color: transparent; }
+.btn {
+  display: block; width: 100%; border: 0; border-radius: 12px; padding: 12px; cursor: pointer;
+  font-weight: 600; font-size: 1rem; text-align: center; text-decoration: none;
+}
+.btn:disabled { opacity: .6; cursor: wait; }
+.btn-navy { background: var(--navy); color: #fff; }
+.btn-gold { background: var(--gold); color: #1E293B; }
+.btn-ghost { background: #fff; color: var(--ink); border: 1px solid #CBD5E1; }
+.or { display: flex; align-items: center; gap: 10px; color: #94A3B8; font-size: .8rem; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: #CBD5E1; }
+.gbtn { display: flex; justify-content: center; min-height: 44px; }
+.meter { height: 6px; background: var(--line); border-radius: 6px; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; transition: width .2s; }
+.meter i.low { background: var(--red); } .meter i.mid { background: var(--gold); } .meter i.good { background: var(--green); }
+.rules { margin: 4px 0; padding-left: 1.2rem; color: var(--muted); }
+.rules li.ok { color: var(--green); }
+.rules li.ok::marker { content: "✓ "; }
+
+.alert { border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
+.alert.block { display: block; text-decoration: none; }
+.alert-error { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+.alert-warn { background: #FEF3C7; border: 1px solid #FCD34D; color: #78350F; }
+.alert-ok { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+
+.loading { text-align: center; padding: 48px 0; color: var(--muted); }
+.spinner { width: 34px; height: 34px; margin: 0 auto 10px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--navy); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- แถบล่าง ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  background: #fff; border-top: 1px solid var(--line);
+  display: flex; justify-content: space-around;
+  padding: 6px 0 calc(8px + env(safe-area-inset-bottom));
+}
+.tabbar button { background: none; border: 0; color: #94A3B8; font-size: .75rem; cursor: pointer; padding: 2px 10px; font-family: Prompt, sans-serif; }
+.tabbar button.on { color: var(--navy); font-weight: 600; }
+.tabbar .ico { display: block; font-size: 1.2rem; }
