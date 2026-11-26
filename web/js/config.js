@@ -3,7 +3,7 @@
 // ============================================================
 export const CONFIG = {
   // URL ของ Apps Script Web App (ลงท้ายด้วย /exec) — ได้หลัง deploy ครั้งแรก
-  API_URL: 'ใส่_URL_WEB_APP/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbxS7LeEP2ufc1t6MU2gFj_GAYVtnt5_ODRWeFyPdKAjMsa8Px3cqFtQ0zozG4HDNCmUIg/exec',
   APP_NAME: 'KJST One',
   REQUEST_TIMEOUT_MS: 30000
 };
