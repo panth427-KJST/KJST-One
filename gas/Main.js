@@ -29,7 +29,7 @@ const PRIVATE_ACTIONS = {
 const ALLOWED_WHEN_MUST_CHANGE = ['changePassword', 'logout'];
 
 function doGet() {
-  return json_({ ok: true, data: { service: 'KJST Student Portal API', time: new Date().toISOString() } });
+  return json_({ ok: true, data: { service: 'KJST One API', time: new Date().toISOString() } });
 }
 
 function doPost(e) {

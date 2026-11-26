@@ -4,6 +4,6 @@
 export const CONFIG = {
   // URL ของ Apps Script Web App (ลงท้ายด้วย /exec) — ได้หลัง deploy ครั้งแรก
   API_URL: 'ใส่_URL_WEB_APP/exec',
-  APP_NAME: 'KJST Student',
+  APP_NAME: 'KJST One',
   REQUEST_TIMEOUT_MS: 30000
 };

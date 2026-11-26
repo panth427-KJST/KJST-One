@@ -63,7 +63,7 @@ function handleError(e) {
 
 function renderChrome(route, authed) {
   const s = state.boot && state.boot.student;
-  $('#appbar-title').textContent = s ? s.name : 'KJST Student';
+  $('#appbar-title').textContent = s ? s.name : 'KJST One';
   $('#appbar-sub').textContent = s ? `${s.classRoom} · เลขที่ ${s.number} · รหัส ${s.id}` : (state.home?.school || 'โรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี');
   $('#appbar-action').innerHTML = authed
     ? `<button class="chip-btn light" data-action="logout">ออกจากระบบ</button>`

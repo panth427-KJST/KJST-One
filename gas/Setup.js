@@ -33,7 +33,7 @@ const DEFAULT_SETTINGS = [
 ];
 
 const DEFAULT_HOME = [
-  ['banner', 'ยินดีต้อนรับสู่ KJST Student Portal', 'เข้าสู่ระบบครั้งเดียว ดูข้อมูลการเรียนได้ทุกระบบ', '', '', 'TRUE', 1],
+  ['banner', 'ยินดีต้อนรับสู่ KJST One', 'เข้าสู่ระบบครั้งเดียว ดูข้อมูลการเรียนได้ทุกระบบ', '', '', 'TRUE', 1],
   ['news', 'ตัวอย่างประกาศ (แก้ไขได้ในชีต Home_Content)', '', '2026-11-25', '', 'TRUE', 1],
   ['event', 'ตัวอย่างกิจกรรมในปฏิทิน', '', '2026-12-15', '', 'TRUE', 1],
   ['link', 'เว็บไซต์โรงเรียน', '', '', 'https://www.kjst.ac.th', 'TRUE', 1]
@@ -54,7 +54,7 @@ function setup() {
   if (existing) {
     ss = SpreadsheetApp.openById(existing);
   } else {
-    ss = SpreadsheetApp.create('Portal_DB — KJST Student Portal');
+    ss = SpreadsheetApp.create('Portal_DB — KJST One');
     props.setProperty('PORTAL_DB_ID', ss.getId());
   }
 

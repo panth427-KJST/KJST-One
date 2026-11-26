@@ -1,8 +1,8 @@
-# KJST Student Portal
+# KJST One
 
 พอร์ทัลนักเรียน โรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี — ลงชื่อเข้าใช้ครั้งเดียว ดูข้อมูลการเรียนจากทุกระบบในที่เดียว
 
-- หน้าเว็บ: GitHub Pages (`web/`)
+- หน้าเว็บ: GitHub Pages (`web/`) → https://panth427-kjst.github.io/KJST-One/
 - API: Google Apps Script Web App (`gas/`) ทำงานในนาม panth427@kjst.ac.th
 - ฐานข้อมูล: Google Sheets (Portal_DB + ฐานข้อมูลนักเรียนกลาง + ชีตของแต่ละระบบ)
 
@@ -11,7 +11,7 @@ repo นี้เป็น public ได้ เพราะไม่มีข้
 ## ตั้งค่าครั้งแรก (ทำครั้งเดียว)
 
 ### 1. สร้าง Apps Script project
-1. เข้า https://script.google.com ด้วย **panth427@kjst.ac.th** → New project → ตั้งชื่อ `KJST Student Portal API`
+1. เข้า https://script.google.com ด้วย **panth427@kjst.ac.th** → New project → ตั้งชื่อ `KJST One API`
 2. Project Settings → คัดลอก **Script ID** ใส่ใน `gas/.clasp.json`
 
 ### 2. ให้ GitHub Actions push โค้ดแทนได้

@@ -2,7 +2,7 @@
 
 ทำเมื่อนักเรียนได้บัญชีอีเมลแล้ว และกรอกคอลัมน์ **อีเมลนักเรียน** ในทะเบียนนักเรียนครบ
 
-1. เข้า https://console.cloud.google.com ด้วย panth427@kjst.ac.th → สร้างโปรเจกต์ `KJST Student Portal`
+1. เข้า https://console.cloud.google.com ด้วย panth427@kjst.ac.th → สร้างโปรเจกต์ `KJST One`
 2. APIs & Services → OAuth consent screen → User type: **Internal** (เฉพาะ kjst.ac.th) → กรอกชื่อแอปและอีเมลติดต่อ
 3. Credentials → Create credentials → **OAuth client ID** → Application type: **Web application**
    - Authorized JavaScript origins: `https://panth427-kjst.github.io`
