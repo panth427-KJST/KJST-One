@@ -4,7 +4,7 @@
  * ============================================================
  *  ชีต Lunch: 1 วัน = 1 แถว (date, file_id, items, note, ai_image, created_by, updated_at, status)
  *    items = รายการอาหาร คั่นด้วยขึ้นบรรทัดใหม่ · ai_image = TRUE → แสดงป้าย "ภาพประกอบ"
- *  รูปเก็บในโฟลเดอร์ย่อย "เมนูอาหารกลางวัน" (Drive.js) · ลงล่วงหน้าได้ DAYS_AHEAD วัน แก้ไขได้ถึงวันนั้น
+ *  รูปเก็บในโฟลเดอร์ย่อย "เมนูอาหารกลางวัน" (Drive.js) · ลงล่วงหน้าได้ DAYS_AHEAD วัน (ทุกวัน) แก้ไขได้ถึงวันนั้น
  *  วันไหนไม่มีเมนู = ไม่แสดง (ไม่ใช้เมนูของวันก่อน เพราะอาหารเปลี่ยนทุกวัน)
  * ============================================================
  */
@@ -31,7 +31,7 @@ function lunchToday_() {
   return menu;
 }
 
-/** หน้าจัดการ: วันเปิดเรียน (จ.–ศ.) ตั้งแต่วันนี้ถึง DAYS_AHEAD วัน */
+/** หน้าจัดการ: ทุกวัน (รวม ส.–อา. เพราะมีนักเรียนพักหอ) ตั้งแต่วันนี้ถึง DAYS_AHEAD วัน */
 function lunchList_(session) {
   requireRole_(session, 'lunch');
   const today = todayTh_();
@@ -40,8 +40,6 @@ function lunchList_(session) {
   const days = [];
   for (let i = 0; i <= LUNCH.DAYS_AHEAD; i++) {
     const d = addDays_(today, i);
-    const dow = new Date(d + 'T00:00:00Z').getUTCDay();
-    if (dow === 0 || dow === 6) continue;
     const r = byDate[d];
     days.push(r ? Object.assign(lunchRow_(r), { hidden: r.status === 'hidden' }) : { date: d, image: '', items: [], note: '', ai: true });
   }
