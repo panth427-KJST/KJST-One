@@ -4,7 +4,8 @@
 //  (ฝั่ง API: gas/modules/Xxx.js + เปิด enabled ในชีต Modules)
 // ============================================================
 import profile from './profile.js';
+import timetable from './timetable.js';
 
-const list = [profile];
+const list = [profile, timetable];
 
 export const MODULES = Object.fromEntries(list.map(m => [m.id, m]));
