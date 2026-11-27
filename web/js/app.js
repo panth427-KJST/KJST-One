@@ -9,7 +9,7 @@
 //    #m-<id>    หน้ารายละเอียดโมดูล เช่น #m-profile
 // ============================================================
 import { call, session, ApiError } from './api.js';
-import { esc, $, setView, loading, alertBox, thDate, isLineBrowser, externalBrowserUrl } from './ui.js';
+import { esc, $, setView, loading, alertBox, thDate, isLineBrowser, externalBrowserUrl, greeting, icon } from './ui.js';
 import { MODULES } from './modules/index.js';
 
 const state = {
@@ -63,21 +63,28 @@ function handleError(e) {
 
 function renderChrome(route, authed) {
   const s = state.boot && state.boot.student;
-  $('#appbar-title').textContent = s ? s.name : 'KJST One';
-  $('#appbar-sub').textContent = s ? `${s.classRoom} · เลขที่ ${s.number} · รหัส ${s.id}` : (state.home?.school || 'โรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี');
-  $('#appbar-action').innerHTML = authed
-    ? `<button class="chip-btn light" data-action="logout">ออกจากระบบ</button>`
+  // มุมขวาบน: ยังไม่เข้าระบบ = ปุ่มเข้าสู่ระบบ / เข้าแล้ว = วงกลมอักษรแรกของชื่อ (ไปหน้าข้อมูลของฉัน)
+  $('#topbar-action').innerHTML = authed
+    ? (s ? `<button class="avatar-btn" data-go="m-profile" aria-label="ข้อมูลของฉัน">${esc(s.first.charAt(0))}</button>` : '')
     : (route === 'login' ? '' : `<button class="chip-btn" data-go="login">เข้าสู่ระบบ</button>`);
 
   const tabs = $('#tabbar');
   if (!authed || state.mustChange || !state.boot) { tabs.hidden = true; return; }
   tabs.hidden = false;
-  const items = [{ route: 'app', label: 'หน้าหลัก', icon: '🏠' }]
+  const items = [{ route: 'app', label: 'หน้าหลัก', icon: 'home' }]
     .concat(state.boot.modules
       .filter(m => MODULES[m.id]?.tab)
       .map(m => ({ route: 'm-' + m.id, label: MODULES[m.id].tab.label, icon: MODULES[m.id].tab.icon })));
   tabs.innerHTML = items.map(t =>
-    `<button class="${route === t.route ? 'on' : ''}" data-go="${esc(t.route)}"><span class="ico">${esc(t.icon)}</span>${esc(t.label)}</button>`).join('');
+    `<button class="${route === t.route ? 'on' : ''}" data-go="${esc(t.route)}">${icon(t.icon)}${esc(t.label)}</button>`).join('');
+}
+
+/** แถวคำทักทาย เช่น "อรุณสวัสดิ์, สมชาย" */
+function helloBlock(name, sub) {
+  return `<div class="hello">
+    <h2 class="greet">${esc(greeting())}${name ? `, <span>${esc(name)}</span>` : '!'}</h2>
+    <div class="sub">${esc(sub)}</div>
+  </div>`;
 }
 
 /* ==================== Home (สาธารณะ) ==================== */
@@ -93,7 +100,7 @@ async function viewHome() {
   renderChrome('home', !!session.get());
 
   const banner = (h.banners || []).map(b => `
-    <div class="banner"><b>${esc(b.title)}</b><small>${esc(b.detail)}</small></div>`).join('');
+    <div class="hero"><div><span class="pill">ประกาศเด่น</span><div class="msg">${esc(b.title)}</div>${b.detail ? `<div class="by">${esc(b.detail)}</div>` : ''}</div></div>`).join('');
 
   const news = (h.news || []).map(n => {
     const d = thDate(n.date);
@@ -103,18 +110,19 @@ async function viewHome() {
 
   const events = (h.events || []).map(ev => {
     const d = thDate(ev.date);
-    return `<div class="kv"><span>${esc(ev.title)}</span><span class="tag tag-b">${d ? esc(d.d + ' ' + d.m) : ''}</span></div>`;
+    return `<div class="kv"><span>${esc(ev.title)}</span><span class="tag">${d ? esc(d.d + ' ' + d.m) : ''}</span></div>`;
   }).join('');
 
   const links = (h.links || []).map(l =>
-    `<a class="tile" href="${esc(l.url)}" target="_blank" rel="noopener">🔗 ${esc(l.title)}</a>`).join('');
+    `<a class="link-tile" href="${esc(l.url)}" target="_blank" rel="noopener">${icon('link')}${esc(l.title)}</a>`).join('');
 
   setView(`
+    ${helloBlock('', h.school || '')}
     ${h.maintenance ? alertBox('ระบบปิดปรับปรุงชั่วคราว ดูได้เฉพาะหน้านี้', 'warn') : ''}
     ${banner}
-    ${news ? `<section class="card"><h3>📢 ประกาศ</h3>${news}</section>` : ''}
-    ${events ? `<section class="card"><h3>🗓️ ปฏิทินวิชาการ ${h.term ? `<span class="muted small">ภาคเรียน ${esc(h.term)}</span>` : ''}</h3>${events}</section>` : ''}
-    ${links ? `<section class="card"><h3>ลิงก์ด่วน</h3><div class="tiles">${links}</div></section>` : ''}
+    ${news ? `<section class="card"><h3>ประกาศ</h3>${news}</section>` : ''}
+    ${events ? `<section class="card"><h3>ปฏิทินวิชาการ ${h.term ? `<span class="muted small">ภาคเรียน ${esc(h.term)}</span>` : ''}</h3>${events}</section>` : ''}
+    ${links ? `<section><div class="section-head"><span class="head">ลิงก์ด่วน</span></div><div class="tiles" style="margin-top:12px">${links}</div></section>` : ''}
     ${session.get()
       ? `<button class="btn btn-navy" data-go="app">ไปที่ข้อมูลของฉัน</button>`
       : `<button class="btn btn-gold" data-go="login">เข้าสู่ระบบ</button>`}
@@ -133,8 +141,8 @@ async function viewLogin() {
 
   setView(`
     <section class="card form">
-      <h2>เข้าสู่ระบบ</h2>
-      <p class="muted small">เข้าสู่ระบบครั้งเดียว ใช้ได้ทุกระบบที่มีสิทธิ์</p>
+      <h2>${esc(greeting())}! เข้าสู่ระบบกันเลย</h2>
+      <p class="muted small">เข้าครั้งเดียว ดูได้ทุกระบบของโรงเรียน</p>
       ${inLine && h.login.google ? `<a class="alert alert-warn block" href="${esc(externalBrowserUrl())}">📱 คุณเปิดจาก LINE <b>แตะที่นี่เพื่อเปิดใน Chrome/Safari</b> ถ้าต้องการเข้าด้วยบัญชี Google</a>` : ''}
       ${googleOk ? `<div id="gbtn" class="gbtn"></div>` : ''}
       ${googleOk && h.login.password ? `<div class="or">หรือ</div>` : ''}
@@ -216,7 +224,7 @@ async function viewPassword() {
   setView(`
     <section class="card form">
       ${first
-        ? `<div class="banner gold"><b>ตั้งรหัสผ่านใหม่</b><small>เพื่อความปลอดภัย กรุณาตั้งรหัสผ่านของตัวเองก่อนใช้งาน</small></div>`
+        ? `<div class="hero gold"><div><span class="pill">ครั้งแรก</span><div class="msg">ตั้งรหัสผ่านของตัวเอง</div><div class="by">เพื่อความปลอดภัย ใช้รหัสนี้แทนวันเกิดตั้งแต่ครั้งหน้า</div></div></div>`
         : `<h2>เปลี่ยนรหัสผ่าน</h2>`}
       <form id="cpForm" novalidate>
         ${first ? '' : `<label for="old">รหัสผ่านเดิม</label><input id="old" type="password" autocomplete="current-password">`}
@@ -276,22 +284,37 @@ async function loadBoot(force = false) {
   return state.boot;
 }
 
+// ไอคอนของแต่ละระบบ (ใช้แทนอีโมจิในชีต Modules)
+const MODULE_ICON = { profile: 'user', attendance: 'check', score: 'chart', shield: 'shield', timetable: 'calendar' };
+
 async function viewDashboard() {
   setView(loading('กำลังโหลดข้อมูลของคุณ…'));
   const b = await loadBoot(true);
-  const today = new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+  const s = b.student;
+  const today = new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short' });
+
+  // คำทักทายจากประธานนักเรียน/ตัวแทน (ชีต Home_Content type = greeting)
+  const g = b.greeting;
+  const greet = g ? `
+    <section class="hero" aria-label="คำทักทายวันนี้">
+      ${g.image ? `<img class="photo" src="${esc(g.image)}" alt="">` : `<div class="photo" aria-hidden="true">${icon('user')}</div>`}
+      <div><span class="pill">ทักทายวันนี้</span><div class="msg">${esc(g.text)}</div>${g.by ? `<div class="by">${esc(g.by)}</div>` : ''}</div>
+    </section>` : '';
 
   const cards = b.modules.map(m => {
     const ui = MODULES[m.id];
-    const body = m.error ? `<div class="muted small">${esc(m.error)}</div>` : (ui ? ui.card(m.summary) : '');
-    return `<button class="tile mod" data-go="m-${esc(m.id)}">
-      <div class="ico">${esc(m.icon)}</div><div class="n">${esc(m.name)}</div>${body}</button>`;
+    const body = m.error ? `<div class="s">${esc(m.error)}</div>` : (ui ? ui.card(m.summary) : '');
+    return `<button class="tile t-${esc(m.id)}" data-go="m-${esc(m.id)}">
+      <span class="ico">${icon(MODULE_ICON[m.id])}</span>${body}<div class="n">${esc(m.name)}</div></button>`;
   }).join('');
+  const soon = (b.upcoming || []).map(m => `
+    <div class="tile soon"><span class="ico">${icon(MODULE_ICON[m.id])}</span><div class="big">${esc(m.name)}</div><div class="s">เร็ว ๆ นี้</div></div>`).join('');
 
   setView(`
-    <div class="banner"><b>สวัสดี ${esc(b.student.first)}</b><small>${esc(today)}${b.term ? ' · ภาคเรียน ' + esc(b.term) : ''}</small></div>
-    <div class="tiles">${cards || '<p class="muted">ยังไม่มีระบบที่เปิดใช้งาน</p>'}</div>
-    <p class="muted small center">ระบบเวลาเรียน คะแนน ตารางเรียน และความประพฤติ จะทยอยเปิดใช้งาน</p>
+    ${helloBlock(s.first, `${today} · ${s.classRoom} เลขที่ ${s.number}`)}
+    ${greet}
+    <div class="section-head"><span class="head">ของฉันวันนี้</span>${b.term ? `<span class="muted small">ภาคเรียน ${esc(b.term)}</span>` : ''}</div>
+    <div class="tiles">${cards}${soon}</div>
   `);
 }
 
@@ -305,7 +328,7 @@ async function viewModule(id) {
   const meta = state.boot.modules.find(m => m.id === id);
   if (!meta) return go('app');
   const data = await call('module', { module: id });
-  setView(`<h2 class="page-title">${esc(meta.icon)} ${esc(meta.name)}</h2>${ui.page(data)}`);
+  setView(`<h2 class="page-title">${icon(MODULE_ICON[id])}${esc(meta.name)}</h2>${ui.page(data)}`);
 }
 
 /* ==================== Events ==================== */

@@ -69,8 +69,14 @@ function bootstrap_(session) {
     catch (e) { error = 'โหลดข้อมูลไม่สำเร็จ'; console.error(cfg.module_id + ': ' + e.message); }
     return { id: cfg.module_id, name: cfg.name, icon: cfg.icon, summary: summary, error: error };
   });
+  // ระบบที่ยังไม่เปิด แสดงเป็นการ์ด "เร็ว ๆ นี้"
+  const upcoming = moduleConfigs_()
+    .filter(m => !m.enabled && gradeAllowed_(s.grade, m.grades))
+    .map(m => ({ id: m.module_id, name: m.name }));
+  let greeting = null;
+  try { greeting = todayGreeting_(); } catch (e) { console.error('greeting: ' + e.message); }
   audit_(s.id, 'bootstrap', '', session.method, 'ok');
-  return { student: publicStudent_(s), modules: cards, term: settings_().term || '' };
+  return { student: publicStudent_(s), modules: cards, upcoming: upcoming, greeting: greeting, term: settings_().term || '' };
 }
 
 /** รายละเอียดโมดูลเดียว */
