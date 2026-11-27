@@ -1,6 +1,6 @@
 // ============================================================
 //  dashboard.js — HTML หน้า Dashboard (#app)
-//  ลำดับ: คำทักทาย → ประกาศจากโรงเรียน → รูปทักทายประธาน → ประกาศจากสภานักเรียน → การ์ดระบบ
+//  ลำดับ: คำทักทาย → รูปทักทายประธาน (บนสุดเสมอ) → ประกาศจากโรงเรียน → ประกาศจากสภานักเรียน → การ์ดระบบ
 //  ส่วนประกาศที่ไม่มีข้อมูล = ไม่แสดง
 // ============================================================
 import { esc, icon } from './ui.js';
@@ -30,7 +30,7 @@ export function dashboardHtml(b, helloBlock) {
       <h3>${icon('megaphone')}ประกาศจากสภานักเรียน</h3>${anns}
     </section>` : '';
 
-  // ประกาศจากโรงเรียน — อยู่บนสุดถัดจากคำทักทาย ไม่มีประกาศ = ไม่แสดง
+  // ประกาศจากโรงเรียน — อยู่ใต้รูปทักทาย ไม่มีประกาศ = ไม่แสดง
   const school = (b.schoolNews || []).map(a => `
     <div class="ann ${a.level === 'urgent' ? 'urgent' : ''}">${a.level === 'urgent' ? '<span class="st st-hide">ด่วน</span> ' : ''}<b>${esc(a.title)}</b>${a.body ? `<div class="small">${esc(a.body)}</div>` : ''}</div>`).join('');
   const schoolBlock = school ? `
@@ -53,8 +53,8 @@ export function dashboardHtml(b, helloBlock) {
 
   return `
     ${helloBlock(s.first, `${today} · ${s.classRoom} เลขที่ ${s.number}`)}
-    ${schoolBlock}
     ${greet}
+    ${schoolBlock}
     ${annBlock}
     <div class="section-head"><span class="head">ของฉันวันนี้</span>${b.term ? `<span class="muted small">ภาคเรียน ${esc(b.term)}</span>` : ''}</div>
     <div class="tiles">${cards}${councilBtn}${soon}</div>
