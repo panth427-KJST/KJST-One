@@ -35,9 +35,9 @@ function homeContent_() {
     events: pick('event'),
     links: pick('link'),
     login: {
-      google: st.google_login !== 'FALSE' && !!prop_('GOOGLE_CLIENT_ID'),
+      google: st.google_login !== 'FALSE' && !!googleClientId_(),
       password: st.password_login !== 'FALSE',
-      googleClientId: prop_('GOOGLE_CLIENT_ID') || ''
+      googleClientId: googleClientId_()
     },
     maintenance: st.maintenance === 'TRUE'
   };

@@ -1,5 +1,8 @@
 # เปิดใช้ Google Sign-In (@kjst.ac.th)
 
+**ปัจจุบัน:** ใช้ Client ID ตัวเดียวกับ KJST Shield / e-Attendance (ตั้งไว้ใน `CONFIG.GOOGLE_CLIENT_ID`) เพราะหน้าเว็บทั้งหมดอยู่ที่ origin `https://panth427-kjst.github.io` เหมือนกัน — ไม่ต้องตั้งค่าเพิ่ม
+ขั้นตอนด้านล่างใช้เมื่อต้องการสร้าง Client ID ใหม่ แล้วใส่ใน Script Property `GOOGLE_CLIENT_ID` (มีผลก่อนค่าใน CONFIG)
+
 ทำเมื่อนักเรียนได้บัญชีอีเมลแล้ว และกรอกคอลัมน์ **อีเมลนักเรียน** ในทะเบียนนักเรียนครบ
 
 1. เข้า https://console.cloud.google.com ด้วย panth427@kjst.ac.th → สร้างโปรเจกต์ `KJST One`

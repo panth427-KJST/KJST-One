@@ -91,7 +91,7 @@ function validatePassword_(pw, sid) {
 function loginGoogle_(payload) {
   const st = settings_();
   if (st.google_login === 'FALSE') throw new AppError('DISABLED', 'ปิดการเข้าสู่ระบบด้วย Google ชั่วคราว');
-  const clientId = prop_('GOOGLE_CLIENT_ID');
+  const clientId = googleClientId_();
   if (!clientId) throw new AppError('SETUP', 'ยังไม่ได้ตั้งค่า Google Sign-In');
 
   const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(String(payload.credential || '')), { muteHttpExceptions: true });

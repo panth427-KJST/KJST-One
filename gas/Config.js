@@ -36,7 +36,9 @@ const CONFIG = {
   // แอดมิน (เข้าด้วย Google เท่านั้น) — เพิ่มคนได้ใน Script Property ADMIN_EMAILS คั่นด้วย ,
   ADMIN_EMAILS: ['panth427@kjst.ac.th'],
 
-  // Google Sign-In
+  // Google Sign-In — Client ID ตัวเดียวกับ KJST Shield / e-Attendance (origin https://panth427-kjst.github.io)
+  // ไม่ใช่ค่าลับ · ถ้าตั้ง Script Property GOOGLE_CLIENT_ID ไว้ จะใช้ค่านั้นแทน
+  GOOGLE_CLIENT_ID: '387152732131-gfk59erhm4uivcmi026n6qdnnr48uufd.apps.googleusercontent.com',
   ALLOWED_DOMAIN: 'kjst.ac.th',
 
   // ความปลอดภัย
@@ -83,3 +85,8 @@ class AppError extends Error {
   }
 }
 
+
+/** Client ID ของ Google Sign-In (Script Property ก่อน ไม่มีใช้ค่าใน CONFIG) */
+function googleClientId_() {
+  return prop_('GOOGLE_CLIENT_ID') || CONFIG.GOOGLE_CLIENT_ID || '';
+}

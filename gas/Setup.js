@@ -113,7 +113,7 @@ function checkSetup() {
   const report = {
     PORTAL_DB_ID: !!p.getProperty('PORTAL_DB_ID'),
     PEPPER: !!p.getProperty('PEPPER'),
-    GOOGLE_CLIENT_ID: !!p.getProperty('GOOGLE_CLIENT_ID'),
+    GOOGLE_CLIENT_ID: googleClientId_() ? 'ok' : 'ยังไม่ได้ตั้ง',
     admins: adminEmails_(),
     lunch_folder: prop_('FOLDER_' + LUNCH.FOLDER) ? 'ok' : 'ยังไม่สร้าง (รัน setup)',
     central_db_readable: false,
