@@ -8,12 +8,19 @@ import { CONFIG } from './config.js';
 
 const TOKEN_KEY = 'kjst_portal_token';
 
+const ADMIN_KEY = 'kjst_portal_admin';
+
 export const session = {
   get() { try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return memToken; } },
-  set(t) { memToken = t; try { sessionStorage.setItem(TOKEN_KEY, t); } catch { /* ใช้ตัวแปรแทน */ } },
-  clear() { memToken = ''; try { sessionStorage.removeItem(TOKEN_KEY); } catch { /* ไม่เป็นไร */ } }
+  set(t, admin = false) {
+    memToken = t; memAdmin = !!admin;
+    try { sessionStorage.setItem(TOKEN_KEY, t); sessionStorage.setItem(ADMIN_KEY, admin ? '1' : ''); } catch { /* ใช้ตัวแปรแทน */ }
+  },
+  /** ใช้เลือกหน้าจอเท่านั้น สิทธิ์จริงตรวจที่เซิร์ฟเวอร์ทุกคำขอ */
+  isAdmin() { try { return sessionStorage.getItem(ADMIN_KEY) === '1'; } catch { return memAdmin; } },
+  clear() { memToken = ''; memAdmin = false; try { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(ADMIN_KEY); } catch { /* ไม่เป็นไร */ } }
 };
-let memToken = '';
+let memToken = '', memAdmin = false;
 
 export class ApiError extends Error {
   constructor(code, message) { super(message); this.code = code; }

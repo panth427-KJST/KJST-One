@@ -5,9 +5,9 @@
 
 ## โครงสร้าง
 - `web/` หน้าเว็บ (GitHub Pages) — vanilla JS ES modules ไม่มี build step
-  - `js/app.js` router + หน้าจอ, `js/api.js` เรียก API, `js/ui.js` ตัวช่วย, `js/modules/*.js` 1 ไฟล์ต่อ 1 ระบบ, `js/council.js` หน้าจัดการสภานักเรียน (#council)
+  - `js/app.js` router + หน้าจอ, `js/api.js` เรียก API, `js/ui.js` ตัวช่วย, `js/modules/*.js` 1 ไฟล์ต่อ 1 ระบบ, `js/dashboard.js` หน้าหลักนักเรียน, `js/council.js` จัดการสภานักเรียน (#council), `js/admin.js` หน้าแอดมิน (#admin), `js/annEditor.js` ฟอร์มประกาศที่ใช้ร่วมกัน
 - `gas/` Apps Script Web App (API) — push ด้วย clasp ผ่าน GitHub Actions
-  - `Main.js` router + Guard, `Auth.js`, `Session.js`, `Students.js`, `Modules.js`, `Home.js`, `Council.js` (รูปทักทาย+ประกาศสภานักเรียน, สิทธิ์จากชีต Roles), `Audit.js`, `Setup.js`, `modules/*.js`
+  - `Main.js` router + Guard, `Auth.js`, `Session.js`, `Students.js`, `Modules.js`, `Home.js`, `Council.js` (รูปทักทาย+ประกาศสภานักเรียน, สิทธิ์จากชีต Roles), `Announce.js` (ระบบประกาศใช้ร่วม: council / school), `Admin.js` (แอดมิน: ประกาศจากโรงเรียน), `Audit.js`, `Setup.js`, `modules/*.js`
 
 ## กฎสำคัญ (ห้ามละเมิด)
 1. **PDPA**: ทุก action ที่ไม่ใช่ public ต้องผ่าน Guard ใน `Main.js` โมดูลใช้ `student` ที่ Guard ส่งให้เท่านั้น ห้ามรับรหัสนักเรียนจากหน้าเว็บ
@@ -16,7 +16,9 @@
 4. รหัสผ่านเก็บเป็น hash เท่านั้น (`hashPassword_`) ห้ามเปลี่ยน `HASH_ROUNDS` หลังเปิดใช้จริง (รหัสเดิมจะใช้ไม่ได้)
 5. หน้าเว็บต้อง `esc()` ข้อความทุกตัวก่อนใส่ HTML
 6. ห้ามใส่ค่าลับใน repo (repo เป็น public) ค่าลับอยู่ใน Script Properties / GitHub Secrets
-7. ไฟล์โมดูลฝั่ง GAS ต้องขึ้นต้นด้วย `globalThis.KJST_MODULES = globalThis.KJST_MODULES || {};` (ลำดับโหลดไฟล์ไม่แน่นอน)
+7. **Google Drive**: ไฟล์/โฟลเดอร์ที่ระบบสร้าง ต้องเป็นโฟลเดอร์ย่อยใน `CONFIG.DRIVE_ROOT_ID` เสมอ (ใช้ `driveSubfolder_(ชื่อ)`) ห้ามสร้างที่ My Drive ราก
+8. **แอดมิน** เข้าด้วย Google เท่านั้น (อีเมลใน `CONFIG.ADMIN_EMAILS` / Script Property `ADMIN_EMAILS`) session แอดมินเรียกได้เฉพาะ `ADMIN_ACTIONS` และไม่มีข้อมูลนักเรียน
+9. ไฟล์โมดูลฝั่ง GAS ต้องขึ้นต้นด้วย `globalThis.KJST_MODULES = globalThis.KJST_MODULES || {};` (ลำดับโหลดไฟล์ไม่แน่นอน)
 
 ## สไตล์
 - คอมเมนต์และข้อความภาษาไทย, ไฟล์ละไม่เกิน ~300 บรรทัด

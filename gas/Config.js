@@ -30,6 +30,12 @@ const CONFIG = {
     NATIONAL_ID: 'เลขประจำตัวประชาชน'
   },
 
+  // โฟลเดอร์หลักใน Drive — ไฟล์ทุกอย่างของระบบสร้างเป็นโฟลเดอร์ย่อยในนี้เสมอ
+  DRIVE_ROOT_ID: '1Fn2rExJ5Rn06uBeMh7ZkVXiEGBrJptCc',
+
+  // แอดมิน (เข้าด้วย Google เท่านั้น) — เพิ่มคนได้ใน Script Property ADMIN_EMAILS คั่นด้วย ,
+  ADMIN_EMAILS: ['panth427@kjst.ac.th'],
+
   // Google Sign-In
   ALLOWED_DOMAIN: 'kjst.ac.th',
 
@@ -75,4 +81,17 @@ class AppError extends Error {
     super(message);
     this.code = code;
   }
+}
+
+/** โฟลเดอร์ย่อยใน CONFIG.DRIVE_ROOT_ID (หาเจอใช้ของเดิม ไม่เจอสร้างใหม่) จำ ID ไว้ใน Script Properties */
+function driveSubfolder_(name) {
+  const props = PropertiesService.getScriptProperties();
+  const key = 'FOLDER_' + name;
+  const id = props.getProperty(key);
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* ถูกลบ → สร้างใหม่ */ } }
+  const root = DriveApp.getFolderById(CONFIG.DRIVE_ROOT_ID);
+  const it = root.getFoldersByName(name);
+  const folder = it.hasNext() ? it.next() : root.createFolder(name);
+  props.setProperty(key, folder.getId());
+  return folder;
 }

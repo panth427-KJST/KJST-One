@@ -18,7 +18,7 @@ const COUNCIL = {
   MSG_MAX: 120,
   TITLE_MAX: 80,
   BODY_MAX: 500,
-  ANN_MAX_DAYS: 30,
+  ANN_MAX_DAYS: 30,   // ต้องตรงกับ ANN_SRC.council ใน Announce.js
   ANN_SHOW: 3,
   IMG_MAX_BYTES: 2 * 1024 * 1024
 };
@@ -90,7 +90,7 @@ function sheetRows_(name) {
 }
 
 function clearCouncilCache_() {
-  CacheService.getScriptCache().removeAll(['ann', 'greet:' + todayTh_()]);
+  CacheService.getScriptCache().removeAll(['greet:' + todayTh_()]);
 }
 
 /* ==================== รูปทักทาย ==================== */
@@ -110,14 +110,7 @@ function imageUrl_(fileId) {
   return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fileId) + '=w900';
 }
 
-function greetingFolder_() {
-  const props = PropertiesService.getScriptProperties();
-  const id = props.getProperty('GREETING_FOLDER_ID');
-  if (id) return DriveApp.getFolderById(id);
-  const folder = DriveApp.createFolder('KJST One — รูปทักทาย');
-  props.setProperty('GREETING_FOLDER_ID', folder.getId());
-  return folder;
-}
+function greetingFolder_() { return driveSubfolder_('รูปทักทาย'); }
 
 function greetingSave_(session, p) {
   requireCouncil_(session);
@@ -172,58 +165,19 @@ function greetingDelete_(session, p) {
   return councilList_(session);
 }
 
-/* ==================== ประกาศ ==================== */
+/* ==================== ประกาศ (โค้ดหลักอยู่ใน Announce.js) ==================== */
 
-/** ประกาศที่กำลังแสดง (เรียงใหม่สุดก่อน) */
-function activeAnnouncements_() {
-  const cache = CacheService.getScriptCache();
-  const hit = cache.get('ann');
-  if (hit) return JSON.parse(hit);
-  const now = nowTh_();
-  const out = sheetRows_('Announcements').rows
-    .filter(r => r.status !== 'hidden' && r.publish_at <= now && now < r.expire_at)
-    .sort((a, b) => b.publish_at.localeCompare(a.publish_at))
-    .slice(0, COUNCIL.ANN_SHOW)
-    .map(r => ({ title: r.title, body: r.body, at: r.publish_at }));
-  cache.put('ann', JSON.stringify(out), 60); // 1 นาที เพื่อให้ประกาศตามเวลาขึ้น/ลงตรงเวลา
-  return out;
-}
+function activeAnnouncements_(student) { return annActive_('council', student); }
 
 function announceSave_(session, p) {
   requireCouncil_(session);
-  const title = cleanText_(p.title, COUNCIL.TITLE_MAX, 'หัวเรื่อง');
-  const body = String(p.body || '').trim();
-  if (!title) throw new AppError('BAD', 'กรุณาใส่หัวเรื่อง');
-  if (body.length > COUNCIL.BODY_MAX) throw new AppError('BAD', 'เนื้อหายาวเกิน ' + COUNCIL.BODY_MAX + ' ตัวอักษร');
-  const pub = normTime_(p.publishAt), exp = normTime_(p.expireAt);
-  if (exp <= pub) throw new AppError('BAD', 'เวลาลบประกาศต้องหลังเวลาประกาศ');
-  if (exp.slice(0, 10) > addDays_(pub.slice(0, 10), COUNCIL.ANN_MAX_DAYS)) throw new AppError('BAD', 'แสดงประกาศได้นานสุด ' + COUNCIL.ANN_MAX_DAYS + ' วัน');
-  if (exp <= nowTh_()) throw new AppError('BAD', 'เวลาลบประกาศผ่านไปแล้ว');
-
-  const t = sheetRows_('Announcements');
-  const old = p.id ? t.rows.filter(r => r.id === String(p.id))[0] : null;
-  const id = old ? old.id : Utilities.getUuid().slice(0, 8);
-  const row = ["'" + id, title, body, "'" + pub, "'" + exp, "'" + session.sid, new Date(), old ? old.status || 'active' : 'active'];
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    if (old) t.sh.getRange(old._row, 1, 1, row.length).setValues([row]);
-    else t.sh.appendRow(row);
-  } finally { lock.releaseLock(); }
-  clearCouncilCache_();
-  audit_(session.sid, old ? 'announce_update' : 'announce_add', 'council', session.method, id);
+  annSave_('council', session.sid, session.method, { id: p.id, title: p.title, body: p.body, publishAt: p.publishAt, expireAt: p.expireAt });
   return councilList_(session);
 }
 
 function announceDelete_(session, p) {
   requireCouncil_(session);
-  const t = sheetRows_('Announcements');
-  const old = t.rows.filter(r => r.id === String(p.id || ''))[0];
-  if (old) {
-    t.sh.deleteRow(old._row);
-    clearCouncilCache_();
-    audit_(session.sid, 'announce_delete', 'council', session.method, old.id);
-  }
+  annDelete_('council', session.sid, session.method, p.id);
   return councilList_(session);
 }
 
@@ -239,13 +193,6 @@ function councilList_(session) {
     const d = addDays_(today, i), r = byDate[d];
     days.push({ date: d, image: r && r.file_id ? imageUrl_(r.file_id) : '', message: r ? r.message : '', hidden: r ? r.status === 'hidden' : false });
   }
-  const now = nowTh_();
-  const ann = sheetRows_('Announcements').rows
-    .filter(r => r.expire_at > addDays_(today, -7))  // ซ่อนประกาศที่หมดอายุเกิน 7 วัน
-    .sort((a, b) => b.publish_at.localeCompare(a.publish_at))
-    .map(r => ({
-      id: r.id, title: r.title, body: r.body, publishAt: r.publish_at, expireAt: r.expire_at,
-      state: r.status === 'hidden' ? 'hidden' : now < r.publish_at ? 'scheduled' : now < r.expire_at ? 'live' : 'expired'
-    }));
+  const ann = annManageList_('council');
   return { today: today, current: councilGreeting_(), days: days, announcements: ann, limits: COUNCIL };
 }

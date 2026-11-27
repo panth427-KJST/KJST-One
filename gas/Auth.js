@@ -105,6 +105,8 @@ function loginGoogle_(payload) {
     (info.iss === 'accounts.google.com' || info.iss === 'https://accounts.google.com');
   if (!ok) throw new AppError('LOGIN', 'ใช้ได้เฉพาะบัญชี @' + CONFIG.ALLOWED_DOMAIN);
 
+  if (isAdminEmail_(info.email)) return createAdminSession_(info.email);
+
   const found = findByEmail_(info.email);
   if (!found) {
     audit_('', 'login', '', 'google', 'no_match');

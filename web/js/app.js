@@ -7,11 +7,14 @@
 //    #password  ตั้ง/เปลี่ยนรหัสผ่าน
 //    #app       Dashboard (ต้องเข้าสู่ระบบ)
 //    #m-<id>    หน้ารายละเอียดโมดูล เช่น #m-profile
+//    #council   จัดการสภานักเรียน · #admin หน้าแอดมิน (ประกาศจากโรงเรียน)
 // ============================================================
 import { call, session, ApiError } from './api.js';
 import { esc, $, setView, loading, alertBox, thDate, isLineBrowser, externalBrowserUrl, greeting, icon } from './ui.js';
 import { MODULES } from './modules/index.js';
 import { viewCouncil } from './council.js';
+import { viewAdmin } from './admin.js';
+import { dashboardHtml, MODULE_ICON } from './dashboard.js';
 
 const state = {
   home: null,        // เนื้อหาหน้า Home
@@ -26,7 +29,8 @@ const routes = {
   login: viewLogin,
   password: viewPassword,
   app: viewDashboard,
-  council: viewCouncil   // เฉพาะสภานักเรียน (server ตรวจสิทธิ์)
+  council: viewCouncil,  // เฉพาะสภานักเรียน (server ตรวจสิทธิ์)
+  admin: viewAdmin       // เฉพาะแอดมิน (server ตรวจสิทธิ์)
 };
 
 function go(route) {
@@ -34,11 +38,13 @@ function go(route) {
 }
 
 async function render() {
-  const route = location.hash.replace('#', '') || (session.get() ? 'app' : 'home');
-  const authed = !!session.get();
+  const authed = !!session.get(), admin = authed && session.isAdmin();
+  const route = location.hash.replace('#', '') || (authed ? (admin ? 'admin' : 'app') : 'home');
   renderChrome(route, authed);
 
-  if ((route === 'app' || route === 'council' || route.startsWith('m-')) && !authed) return go('login');
+  if ((route === 'app' || route === 'council' || route === 'admin' || route.startsWith('m-')) && !authed) return go('login');
+  // แอดมินไม่มีข้อมูลนักเรียน → หน้าของนักเรียนพาไปหน้าแอดมิน
+  if (admin && (route === 'app' || route === 'council' || route === 'password' || route.startsWith('m-'))) return go('admin');
   if (authed && state.mustChange && route !== 'password') return go('password');
 
   try {
@@ -66,12 +72,14 @@ function handleError(e) {
 function renderChrome(route, authed) {
   const s = state.boot && state.boot.student;
   // มุมขวาบน: ยังไม่เข้าระบบ = ปุ่มเข้าสู่ระบบ / เข้าแล้ว = วงกลมอักษรแรกของชื่อ (ไปหน้าข้อมูลของฉัน)
-  $('#topbar-action').innerHTML = authed
+  $('#topbar-action').innerHTML = authed && session.isAdmin()
+    ? `<button class="avatar-btn" data-go="admin" aria-label="หน้าแอดมิน">${icon('key')}</button>`
+    : authed
     ? (s ? `<button class="avatar-btn" data-go="m-profile" aria-label="ข้อมูลของฉัน">${esc(s.first.charAt(0))}</button>` : '')
     : (route === 'login' ? '' : `<button class="chip-btn" data-go="login">เข้าสู่ระบบ</button>`);
 
   const tabs = $('#tabbar');
-  if (!authed || state.mustChange || !state.boot) { tabs.hidden = true; return; }
+  if (!authed || state.mustChange || !state.boot || session.isAdmin()) { tabs.hidden = true; return; }
   tabs.hidden = false;
   const items = [{ route: 'app', label: 'หน้าหลัก', icon: 'home' }]
     .concat(state.boot.modules
@@ -126,7 +134,7 @@ async function viewHome() {
     ${events ? `<section class="card"><h3>ปฏิทินวิชาการ ${h.term ? `<span class="muted small">ภาคเรียน ${esc(h.term)}</span>` : ''}</h3>${events}</section>` : ''}
     ${links ? `<section><div class="section-head"><span class="head">ลิงก์ด่วน</span></div><div class="tiles" style="margin-top:12px">${links}</div></section>` : ''}
     ${session.get()
-      ? `<button class="btn btn-navy" data-go="app">ไปที่ข้อมูลของฉัน</button>`
+      ? `<button class="btn btn-navy" data-go="${session.isAdmin() ? 'admin' : 'app'}">${session.isAdmin() ? 'ไปหน้าแอดมิน' : 'ไปที่ข้อมูลของฉัน'}</button>`
       : `<button class="btn btn-gold" data-go="login">เข้าสู่ระบบ</button>`}
     ${h.privacyUrl ? `<p class="center small"><a href="${esc(h.privacyUrl)}" target="_blank" rel="noopener">ประกาศความเป็นส่วนตัว</a></p>` : ''}
   `);
@@ -212,10 +220,10 @@ function initGoogle(clientId) {
 }
 
 function afterLogin(r) {
-  session.set(r.token);
+  session.set(r.token, !!r.admin);
   state.mustChange = !!r.mustChange;
   state.boot = null;
-  go(state.mustChange ? 'password' : 'app');
+  go(r.admin ? 'admin' : state.mustChange ? 'password' : 'app');
 }
 
 /* ==================== ตั้ง / เปลี่ยนรหัสผ่าน ==================== */
@@ -286,51 +294,10 @@ async function loadBoot(force = false) {
   return state.boot;
 }
 
-// ไอคอนของแต่ละระบบ (ใช้แทนอีโมจิในชีต Modules)
-const MODULE_ICON = { profile: 'user', attendance: 'check', score: 'chart', shield: 'shield', timetable: 'calendar' };
-
 async function viewDashboard() {
   setView(loading('กำลังโหลดข้อมูลของคุณ…'));
   const b = await loadBoot(true);
-  const s = b.student;
-  const today = new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short' });
-
-  // คำทักทายจากประธานนักเรียน/ตัวแทน (ชีต Home_Content type = greeting)
-  const g = b.greeting;
-  const greet = g ? `
-    <section class="hero ${g.image ? 'hero-img' : ''}" aria-label="คำทักทายวันนี้">
-      ${g.image ? `<img class="poster" src="${esc(g.image)}" alt="รูปทักทายจากสภานักเรียน">` : `<div class="photo" aria-hidden="true">${icon('user')}</div>`}
-      <div><span class="pill">ทักทายวันนี้</span>${g.text ? `<div class="msg">${esc(g.text)}</div>` : ''}${g.by ? `<div class="by">${esc(g.by)}</div>` : ''}</div>
-    </section>` : '';
-
-  // ประกาศจากสภานักเรียน — ไม่มีประกาศ = ไม่แสดงส่วนนี้
-  const anns = (b.announcements || []).map(a => `
-    <div class="ann"><b>${esc(a.title)}</b>${a.body ? `<div class="small">${esc(a.body)}</div>` : ''}</div>`).join('');
-  const annBlock = anns ? `
-    <section class="card ann-card" aria-label="ประกาศจากสภานักเรียน">
-      <h3>${icon('megaphone')}ประกาศจากสภานักเรียน</h3>${anns}
-    </section>` : '';
-
-  // ปุ่มจัดการ เฉพาะผู้มีบทบาท council
-  const councilBtn = (b.roles || []).includes('council')
-    ? `<button class="tile t-council" data-go="council"><span class="ico">${icon('megaphone')}</span><div class="big">รูปทักทาย<br>& ประกาศ</div><div class="n">จัดการสภานักเรียน</div></button>` : '';
-
-  const cards = b.modules.map(m => {
-    const ui = MODULES[m.id];
-    const body = m.error ? `<div class="s">${esc(m.error)}</div>` : (ui ? ui.card(m.summary) : '');
-    return `<button class="tile t-${esc(m.id)}" data-go="m-${esc(m.id)}">
-      <span class="ico">${icon(MODULE_ICON[m.id])}</span>${body}<div class="n">${esc(m.name)}</div></button>`;
-  }).join('');
-  const soon = (b.upcoming || []).map(m => `
-    <div class="tile soon"><span class="ico">${icon(MODULE_ICON[m.id])}</span><div class="big">${esc(m.name)}</div><div class="s">เร็ว ๆ นี้</div></div>`).join('');
-
-  setView(`
-    ${helloBlock(s.first, `${today} · ${s.classRoom} เลขที่ ${s.number}`)}
-    ${greet}
-    ${annBlock}
-    <div class="section-head"><span class="head">ของฉันวันนี้</span>${b.term ? `<span class="muted small">ภาคเรียน ${esc(b.term)}</span>` : ''}</div>
-    <div class="tiles">${cards}${councilBtn}${soon}</div>
-  `);
+  setView(dashboardHtml(b, helloBlock));
 }
 
 /* ==================== หน้ารายละเอียดโมดูล ==================== */
