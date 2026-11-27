@@ -170,3 +170,46 @@ input:focus { outline: none; border-color: var(--blue); }
 @media (prefers-reduced-motion: reduce) { .tile { transform: none !important; transition: none; } }
 .link-tile { border: 0; font: inherit; cursor: pointer; }
 .link-tile svg { width: 20px; height: 20px; flex: none; }
+
+/* ---------- สภานักเรียน: ประกาศบน Dashboard ---------- */
+.t-council { background: #FFE4E6; color: #9F1239; }
+.ann-card { border-left: 6px solid var(--gold); }
+.ann-card h3 { display: flex; justify-content: flex-start; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 1rem; }
+.ann-card h3 svg, .page-title svg { width: 22px; height: 22px; }
+.ann { padding: 8px 0; border-top: 1px dashed var(--line); }
+.ann:first-of-type { border-top: 0; }
+
+/* ---------- หน้าจัดการสภานักเรียน ---------- */
+.days { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin: 10px 0 16px; }
+.day { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 6px; border: 2px dashed #D6CFC0; border-radius: 16px; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.day.has { border-style: solid; border-color: transparent; background: var(--card); box-shadow: 0 1px 0 var(--line); }
+.day.on { border: 2px solid var(--navy); }
+.day img, .day .ph { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #F1EADB; display: grid; place-items: center; }
+.day .ph svg { width: 24px; height: 24px; color: #B8AE98; }
+.day .dl { font-size: .78rem; font-weight: 600; }
+.day .ds { font-size: .72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preview { display: grid; place-items: center; min-height: 120px; border-radius: 16px; background: #F1EADB; overflow: hidden; margin-bottom: 8px; }
+.preview img { width: 100%; max-height: 320px; object-fit: contain; }
+.file-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.file-btn svg { width: 20px; height: 20px; }
+.row2 { display: flex; gap: 8px; margin-top: 6px; }
+.row2 > * { flex: 1; }
+.mini { font: inherit; font-size: .85rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--navy); cursor: pointer; }
+.mini.danger, .mini.armed { color: #DC2626; border-color: #FECACA; }
+.mini.armed { background: #FEF2F2; }
+.ann-row { padding: 10px 0; border-top: 1px dashed var(--line); }
+.ann-row:first-child { border-top: 0; }
+.ann-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.ann-row .row2 { justify-content: flex-start; }
+.ann-row .row2 > * { flex: 0 0 auto; }
+.st { font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.st-live { background: #D1FAE5; color: #059669; }
+.st-sched { background: #DBEAFE; color: #1E3A8A; }
+.st-exp { background: #F1F5F9; color: #64748B; }
+.st-hide { background: #FEE2E2; color: #DC2626; }
+textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 14px; resize: vertical; box-sizing: border-box; }
+/* รูปทักทายเต็มกว้าง */
+.hero-img { flex-direction: column; align-items: stretch; padding: 10px 10px 16px; }
+.hero-img .poster { width: 100%; max-height: 420px; object-fit: cover; border-radius: 20px; display: block; }
+.hero-img > div { padding: 0 8px; }
+textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px #DBEAFE; }

@@ -23,6 +23,11 @@ const PRIVATE_ACTIONS = {
   bootstrap: (s) => bootstrap_(s),
   module: (s, p) => moduleDetail_(s, p),
   changePassword: (s, p) => changePassword_(s, p),
+  councilList: (s) => councilList_(s),
+  greetingSave: (s, p) => greetingSave_(s, p),
+  greetingDelete: (s, p) => greetingDelete_(s, p),
+  announceSave: (s, p) => announceSave_(s, p),
+  announceDelete: (s, p) => announceDelete_(s, p),
   logout: (s) => { destroySession_(s.token); audit_(s.sid, 'logout', '', s.method, 'ok'); return { ok: true }; }
 };
 

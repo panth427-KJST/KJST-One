@@ -11,6 +11,7 @@
 import { call, session, ApiError } from './api.js';
 import { esc, $, setView, loading, alertBox, thDate, isLineBrowser, externalBrowserUrl, greeting, icon } from './ui.js';
 import { MODULES } from './modules/index.js';
+import { viewCouncil } from './council.js';
 
 const state = {
   home: null,        // เนื้อหาหน้า Home
@@ -24,7 +25,8 @@ const routes = {
   home: viewHome,
   login: viewLogin,
   password: viewPassword,
-  app: viewDashboard
+  app: viewDashboard,
+  council: viewCouncil   // เฉพาะสภานักเรียน (server ตรวจสิทธิ์)
 };
 
 function go(route) {
@@ -36,7 +38,7 @@ async function render() {
   const authed = !!session.get();
   renderChrome(route, authed);
 
-  if ((route === 'app' || route.startsWith('m-')) && !authed) return go('login');
+  if ((route === 'app' || route === 'council' || route.startsWith('m-')) && !authed) return go('login');
   if (authed && state.mustChange && route !== 'password') return go('password');
 
   try {
@@ -296,10 +298,22 @@ async function viewDashboard() {
   // คำทักทายจากประธานนักเรียน/ตัวแทน (ชีต Home_Content type = greeting)
   const g = b.greeting;
   const greet = g ? `
-    <section class="hero" aria-label="คำทักทายวันนี้">
-      ${g.image ? `<img class="photo" src="${esc(g.image)}" alt="">` : `<div class="photo" aria-hidden="true">${icon('user')}</div>`}
-      <div><span class="pill">ทักทายวันนี้</span><div class="msg">${esc(g.text)}</div>${g.by ? `<div class="by">${esc(g.by)}</div>` : ''}</div>
+    <section class="hero ${g.image ? 'hero-img' : ''}" aria-label="คำทักทายวันนี้">
+      ${g.image ? `<img class="poster" src="${esc(g.image)}" alt="รูปทักทายจากสภานักเรียน">` : `<div class="photo" aria-hidden="true">${icon('user')}</div>`}
+      <div><span class="pill">ทักทายวันนี้</span>${g.text ? `<div class="msg">${esc(g.text)}</div>` : ''}${g.by ? `<div class="by">${esc(g.by)}</div>` : ''}</div>
     </section>` : '';
+
+  // ประกาศจากสภานักเรียน — ไม่มีประกาศ = ไม่แสดงส่วนนี้
+  const anns = (b.announcements || []).map(a => `
+    <div class="ann"><b>${esc(a.title)}</b>${a.body ? `<div class="small">${esc(a.body)}</div>` : ''}</div>`).join('');
+  const annBlock = anns ? `
+    <section class="card ann-card" aria-label="ประกาศจากสภานักเรียน">
+      <h3>${icon('megaphone')}ประกาศจากสภานักเรียน</h3>${anns}
+    </section>` : '';
+
+  // ปุ่มจัดการ เฉพาะผู้มีบทบาท council
+  const councilBtn = (b.roles || []).includes('council')
+    ? `<button class="tile t-council" data-go="council"><span class="ico">${icon('megaphone')}</span><div class="big">รูปทักทาย<br>& ประกาศ</div><div class="n">จัดการสภานักเรียน</div></button>` : '';
 
   const cards = b.modules.map(m => {
     const ui = MODULES[m.id];
@@ -313,8 +327,9 @@ async function viewDashboard() {
   setView(`
     ${helloBlock(s.first, `${today} · ${s.classRoom} เลขที่ ${s.number}`)}
     ${greet}
+    ${annBlock}
     <div class="section-head"><span class="head">ของฉันวันนี้</span>${b.term ? `<span class="muted small">ภาคเรียน ${esc(b.term)}</span>` : ''}</div>
-    <div class="tiles">${cards}${soon}</div>
+    <div class="tiles">${cards}${councilBtn}${soon}</div>
   `);
 }
 

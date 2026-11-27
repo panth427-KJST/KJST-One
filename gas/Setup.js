@@ -15,7 +15,16 @@ const PORTAL_TABS = {
   Modules: ['module_id', 'name', 'icon', 'sheet_id', 'tab', 'enabled', 'grades', 'order', 'note'],
   Credentials: ['student_id', 'pw_hash', 'salt', 'must_change', 'updated_at', 'last_login', 'reset', 'note'],
   EditRequests: ['req_id', 'timestamp', 'student_id', 'field', 'old_value', 'new_value', 'reason', 'status', 'reviewed_by', 'reviewed_at'],
-  AuditLog: ['timestamp', 'student_id', 'action', 'module', 'method', 'result']
+  AuditLog: ['timestamp', 'student_id', 'action', 'module', 'method', 'result'],
+  Roles: ['student_id', 'role', 'display_name', 'note'],
+  Greetings: ['date', 'file_id', 'message', 'by', 'created_by', 'updated_at', 'status'],
+  Announcements: ['id', 'title', 'body', 'publish_at', 'expire_at', 'created_by', 'updated_at', 'status']
+};
+
+// คอลัมน์ที่ต้องเป็นข้อความ (กัน Sheets แปลงรหัส/วันที่เอง)
+const TEXT_COLUMNS = {
+  Credentials: ['A:A'], AuditLog: ['B:B'], EditRequests: ['C:C'],
+  Roles: ['A:A'], Greetings: ['A:A', 'E:E'], Announcements: ['A:A', 'D:F']
 };
 
 const DEFAULT_SETTINGS = [
@@ -67,11 +76,7 @@ function setup() {
       sh.getRange(1, 1, 1, headers.length).setValues([headers])
         .setFontWeight('bold').setBackground('#1E3A8A').setFontColor('#FFFFFF');
       sh.setFrozenRows(1);
-      if (name === 'Credentials' || name === 'AuditLog' || name === 'EditRequests') {
-        sh.getRange('A:A').setNumberFormat('@'); // รหัสนักเรียนเป็นข้อความ
-        if (name === 'AuditLog') sh.getRange('B:B').setNumberFormat('@');
-        if (name === 'EditRequests') sh.getRange('C:C').setNumberFormat('@');
-      }
+      (TEXT_COLUMNS[name] || []).forEach(a1 => sh.getRange(a1).setNumberFormat('@'));
       if (name === 'Settings') sh.getRange(2, 1, DEFAULT_SETTINGS.length, 3).setValues(DEFAULT_SETTINGS);
       if (name === 'Home_Content') sh.getRange(2, 1, DEFAULT_HOME.length, 7).setValues(DEFAULT_HOME);
       if (name === 'Modules') sh.getRange(2, 1, DEFAULT_MODULES.length, 9).setValues(DEFAULT_MODULES);
