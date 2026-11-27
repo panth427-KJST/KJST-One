@@ -19,13 +19,15 @@ const PORTAL_TABS = {
   Roles: ['student_id', 'role', 'display_name', 'note'],
   Greetings: ['date', 'file_id', 'message', 'by', 'created_by', 'updated_at', 'status'],
   Announcements: ['id', 'title', 'body', 'publish_at', 'expire_at', 'created_by', 'updated_at', 'status'],
-  SchoolNews: ['id', 'title', 'body', 'publish_at', 'expire_at', 'audience', 'level', 'created_by', 'updated_at', 'status']
+  SchoolNews: ['id', 'title', 'body', 'publish_at', 'expire_at', 'audience', 'level', 'created_by', 'updated_at', 'status'],
+  Staff: ['email', 'role', 'display_name', 'note'],
+  Lunch: ['date', 'file_id', 'items', 'note', 'ai_image', 'created_by', 'updated_at', 'status']
 };
 
 // คอลัมน์ที่ต้องเป็นข้อความ (กัน Sheets แปลงรหัส/วันที่เอง)
 const TEXT_COLUMNS = {
   Credentials: ['A:A'], AuditLog: ['B:B'], EditRequests: ['C:C'],
-  Roles: ['A:A'], Greetings: ['A:A', 'E:E'], Announcements: ['A:A', 'D:F'], SchoolNews: ['A:A', 'D:F']
+  Roles: ['A:A'], Greetings: ['A:A', 'E:E'], Announcements: ['A:A', 'D:F'], SchoolNews: ['A:A', 'D:F'], Lunch: ['A:A', 'F:F']
 };
 
 const DEFAULT_SETTINGS = [
@@ -92,6 +94,7 @@ function setup() {
 
   // ตรวจว่าเข้าถึงโฟลเดอร์หลักใน Drive ได้ (สร้างโฟลเดอร์ย่อย "รูปทักทาย" ไว้เลย)
   driveSubfolder_('รูปทักทาย');
+  driveSubfolder_(LUNCH.FOLDER);
 
   CacheService.getScriptCache().removeAll(['settings', 'home', 'modules']);
   Logger.log('Portal_DB: ' + ss.getUrl());
@@ -112,6 +115,7 @@ function checkSetup() {
     PEPPER: !!p.getProperty('PEPPER'),
     GOOGLE_CLIENT_ID: !!p.getProperty('GOOGLE_CLIENT_ID'),
     admins: adminEmails_(),
+    lunch_folder: prop_('FOLDER_' + LUNCH.FOLDER) ? 'ok' : 'ยังไม่สร้าง (รัน setup)',
     central_db_readable: false,
     national_id_column: false,
     email_column: false

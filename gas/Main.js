@@ -10,7 +10,7 @@
  *
  *  Guard: action ที่ไม่อยู่ใน PUBLIC ต้องมี token ที่ยังไม่หมดอายุ
  *         ถ้ายังต้องเปลี่ยนรหัสผ่าน เรียกได้แค่ changePassword / logout
- *         session แอดมินเรียกได้เฉพาะ ADMIN_ACTIONS, นักเรียนเรียกได้เฉพาะ PRIVATE_ACTIONS
+ *         session บุคลากรเรียกได้เฉพาะ STAFF_ACTIONS, นักเรียนเรียกได้เฉพาะ PRIVATE_ACTIONS
  * ============================================================
  */
 
@@ -32,11 +32,14 @@ const PRIVATE_ACTIONS = {
   logout: (s) => { destroySession_(s.token); audit_(s.sid, 'logout', '', s.method, 'ok'); return { ok: true }; }
 };
 
-// แอดมิน (session.admin) เรียกได้เฉพาะชุดนี้ — นักเรียนเรียกไม่ได้
-const ADMIN_ACTIONS = {
+// บุคลากร (session.staff) เรียกได้เฉพาะชุดนี้ — นักเรียนเรียกไม่ได้ (แต่ละ action ตรวจ role อีกชั้น)
+const STAFF_ACTIONS = {
   adminList: (s) => adminList_(s),
   schoolAnnSave: (s, p) => schoolAnnSave_(s, p),
   schoolAnnDelete: (s, p) => schoolAnnDelete_(s, p),
+  lunchList: (s) => lunchList_(s),
+  lunchSave: (s, p) => lunchSave_(s, p),
+  lunchDelete: (s, p) => lunchDelete_(s, p),
   logout: PRIVATE_ACTIONS.logout
 };
 
@@ -56,16 +59,16 @@ function doPost(e) {
       return json_({ ok: true, data: PUBLIC_ACTIONS[action](payload) });
     }
 
-    if (!PRIVATE_ACTIONS[action] && !ADMIN_ACTIONS[action]) throw new AppError('BAD_ACTION', 'คำขอไม่ถูกต้อง');
+    if (!PRIVATE_ACTIONS[action] && !STAFF_ACTIONS[action]) throw new AppError('BAD_ACTION', 'คำขอไม่ถูกต้อง');
 
     const session = getSession_(String(req.token || ''));
     if (!session) throw new AppError('AUTH', 'หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่');
-    // ปิดปรับปรุง: แอดมินยังเข้าได้
-    if (!session.admin && settings_().maintenance === 'TRUE') throw new AppError('MAINTENANCE', 'ระบบปิดปรับปรุงชั่วคราว');
+    // ปิดปรับปรุง: บุคลากรยังเข้าได้
+    if (!session.staff && settings_().maintenance === 'TRUE') throw new AppError('MAINTENANCE', 'ระบบปิดปรับปรุงชั่วคราว');
     if (session.mustChange && ALLOWED_WHEN_MUST_CHANGE.indexOf(action) < 0) {
       throw new AppError('MUST_CHANGE', 'กรุณาตั้งรหัสผ่านใหม่ก่อนใช้งาน');
     }
-    const table = session.admin ? ADMIN_ACTIONS : PRIVATE_ACTIONS;
+    const table = session.staff ? STAFF_ACTIONS : PRIVATE_ACTIONS;
     if (!table[action]) throw new AppError('FORBIDDEN', 'ไม่มีสิทธิ์ใช้งานส่วนนี้');
     return json_({ ok: true, data: table[action](session, payload) });
   } catch (err) {

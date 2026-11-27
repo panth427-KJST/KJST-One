@@ -74,14 +74,15 @@ function bootstrap_(session) {
     .filter(m => !m.enabled && gradeAllowed_(s.grade, m.grades))
     .map(m => ({ id: m.module_id, name: m.name }));
   // รูปทักทาย: จากสภานักเรียนก่อน ถ้าไม่มีใช้แถว greeting ใน Home_Content
-  let greeting = null, announcements = [], school = [];
+  let greeting = null, announcements = [], school = [], lunch = null;
   try { greeting = councilGreeting_() || todayGreeting_(); } catch (e) { console.error('greeting: ' + e.message); }
   try { announcements = activeAnnouncements_(s); } catch (e) { console.error('announce: ' + e.message); }
+  try { lunch = lunchToday_(); } catch (e) { console.error('lunch: ' + e.message); }
   try { school = annActive_('school', s); } catch (e) { console.error('school news: ' + e.message); }
   audit_(s.id, 'bootstrap', '', session.method, 'ok');
   return {
     student: publicStudent_(s), roles: rolesOf_(s.id), modules: cards, upcoming: upcoming,
-    greeting: greeting, announcements: announcements, schoolNews: school, term: settings_().term || ''
+    greeting: greeting, announcements: announcements, schoolNews: school, lunch: lunch, term: settings_().term || ''
   };
 }
 

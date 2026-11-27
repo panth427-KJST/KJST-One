@@ -1,10 +1,12 @@
 // ============================================================
 //  dashboard.js — HTML หน้า Dashboard (#app)
-//  ลำดับ: คำทักทาย → รูปทักทายประธาน (บนสุดเสมอ) → ประกาศจากโรงเรียน → ประกาศจากสภานักเรียน → การ์ดระบบ
+//  ลำดับ: คำทักทาย → รูปทักทายประธาน (บนสุดเสมอ) → ประกาศจากโรงเรียน → ประกาศจากสภานักเรียน
+//        → เมนูอาหารกลางวัน → การ์ดระบบ
 //  ส่วนประกาศที่ไม่มีข้อมูล = ไม่แสดง
 // ============================================================
 import { esc, icon } from './ui.js';
 import { MODULES } from './modules/index.js';
+import { lunchCard } from './lunch.js';
 
 // ไอคอนของแต่ละระบบ (ใช้แทนอีโมจิในชีต Modules)
 export const MODULE_ICON = { profile: 'user', attendance: 'check', score: 'chart', shield: 'shield', timetable: 'calendar' };
@@ -56,6 +58,7 @@ export function dashboardHtml(b, helloBlock) {
     ${greet}
     ${schoolBlock}
     ${annBlock}
+    ${lunchCard(b.lunch)}
     <div class="section-head"><span class="head">ของฉันวันนี้</span>${b.term ? `<span class="muted small">ภาคเรียน ${esc(b.term)}</span>` : ''}</div>
     <div class="tiles">${cards}${councilBtn}${soon}</div>
   `;

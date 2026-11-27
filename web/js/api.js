@@ -8,19 +8,23 @@ import { CONFIG } from './config.js';
 
 const TOKEN_KEY = 'kjst_portal_token';
 
-const ADMIN_KEY = 'kjst_portal_admin';
+const STAFF_KEY = 'kjst_portal_staff';   // role ของบุคลากร คั่นด้วย , (ว่าง = นักเรียน)
 
 export const session = {
   get() { try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return memToken; } },
-  set(t, admin = false) {
-    memToken = t; memAdmin = !!admin;
-    try { sessionStorage.setItem(TOKEN_KEY, t); sessionStorage.setItem(ADMIN_KEY, admin ? '1' : ''); } catch { /* ใช้ตัวแปรแทน */ }
+  set(t, roles = []) {
+    memToken = t; memRoles = roles.join(',');
+    try { sessionStorage.setItem(TOKEN_KEY, t); sessionStorage.setItem(STAFF_KEY, memRoles); } catch { /* ใช้ตัวแปรแทน */ }
   },
-  /** ใช้เลือกหน้าจอเท่านั้น สิทธิ์จริงตรวจที่เซิร์ฟเวอร์ทุกคำขอ */
-  isAdmin() { try { return sessionStorage.getItem(ADMIN_KEY) === '1'; } catch { return memAdmin; } },
-  clear() { memToken = ''; memAdmin = false; try { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(ADMIN_KEY); } catch { /* ไม่เป็นไร */ } }
+  /** role ของบุคลากร — ใช้เลือกหน้าจอเท่านั้น สิทธิ์จริงตรวจที่เซิร์ฟเวอร์ทุกคำขอ */
+  roles() { let v = memRoles; try { v = sessionStorage.getItem(STAFF_KEY) || ''; } catch { /* ใช้ตัวแปร */ } return v ? v.split(',') : []; },
+  isStaff() { return this.roles().length > 0; },
+  can(role) { const r = this.roles(); return r.includes(role) || r.includes('admin'); },
+  /** หน้าแรกของบุคลากร */
+  staffHome() { return this.can('admin') ? 'admin' : 'lunch'; },
+  clear() { memToken = ''; memRoles = ''; try { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(STAFF_KEY); } catch { /* ไม่เป็นไร */ } }
 };
-let memToken = '', memAdmin = false;
+let memToken = '', memRoles = '';
 
 export class ApiError extends Error {
   constructor(code, message) { super(message); this.code = code; }

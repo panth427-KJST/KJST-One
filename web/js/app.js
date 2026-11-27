@@ -7,13 +7,15 @@
 //    #password  ตั้ง/เปลี่ยนรหัสผ่าน
 //    #app       Dashboard (ต้องเข้าสู่ระบบ)
 //    #m-<id>    หน้ารายละเอียดโมดูล เช่น #m-profile
-//    #council   จัดการสภานักเรียน · #admin หน้าแอดมิน (ประกาศจากโรงเรียน)
+//    #council   จัดการสภานักเรียน
+//    #admin     แอดมิน: ประกาศจากโรงเรียน · #lunch งานโภชนาการ: เมนูอาหารกลางวัน (บุคลากร)
 // ============================================================
 import { call, session, ApiError } from './api.js';
 import { esc, $, setView, loading, alertBox, thDate, isLineBrowser, externalBrowserUrl, greeting, icon } from './ui.js';
 import { MODULES } from './modules/index.js';
 import { viewCouncil } from './council.js';
 import { viewAdmin } from './admin.js';
+import { viewLunch, lunchCard } from './lunch.js';
 import { dashboardHtml, MODULE_ICON } from './dashboard.js';
 
 const state = {
@@ -30,7 +32,8 @@ const routes = {
   password: viewPassword,
   app: viewDashboard,
   council: viewCouncil,  // เฉพาะสภานักเรียน (server ตรวจสิทธิ์)
-  admin: viewAdmin       // เฉพาะแอดมิน (server ตรวจสิทธิ์)
+  admin: viewAdmin,      // บุคลากร role admin (server ตรวจสิทธิ์)
+  lunch: viewLunch       // บุคลากร role lunch
 };
 
 function go(route) {
@@ -38,13 +41,14 @@ function go(route) {
 }
 
 async function render() {
-  const authed = !!session.get(), admin = authed && session.isAdmin();
-  const route = location.hash.replace('#', '') || (authed ? (admin ? 'admin' : 'app') : 'home');
+  const authed = !!session.get(), staff = authed && session.isStaff();
+  const route = location.hash.replace('#', '') || (authed ? (staff ? session.staffHome() : 'app') : 'home');
   renderChrome(route, authed);
 
-  if ((route === 'app' || route === 'council' || route === 'admin' || route.startsWith('m-')) && !authed) return go('login');
-  // แอดมินไม่มีข้อมูลนักเรียน → หน้าของนักเรียนพาไปหน้าแอดมิน
-  if (admin && (route === 'app' || route === 'council' || route === 'password' || route.startsWith('m-'))) return go('admin');
+  if (['app', 'council', 'admin', 'lunch'].includes(route) || route.startsWith('m-')) { if (!authed) return go('login'); }
+  // บุคลากรไม่มีข้อมูลนักเรียน → หน้าของนักเรียนพาไปหน้าบุคลากร
+  if (staff && (['app', 'council', 'password'].includes(route) || route.startsWith('m-') || (route === 'admin' && !session.can('admin')))) return go(session.staffHome());
+  if (authed && !staff && (route === 'admin' || route === 'lunch')) return go('app');
   if (authed && state.mustChange && route !== 'password') return go('password');
 
   try {
@@ -72,14 +76,14 @@ function handleError(e) {
 function renderChrome(route, authed) {
   const s = state.boot && state.boot.student;
   // มุมขวาบน: ยังไม่เข้าระบบ = ปุ่มเข้าสู่ระบบ / เข้าแล้ว = วงกลมอักษรแรกของชื่อ (ไปหน้าข้อมูลของฉัน)
-  $('#topbar-action').innerHTML = authed && session.isAdmin()
-    ? `<button class="avatar-btn" data-go="admin" aria-label="หน้าแอดมิน">${icon('key')}</button>`
+  $('#topbar-action').innerHTML = authed && session.isStaff()
+    ? `<button class="avatar-btn" data-go="${session.staffHome()}" aria-label="หน้าบุคลากร">${icon('key')}</button>`
     : authed
     ? (s ? `<button class="avatar-btn" data-go="m-profile" aria-label="ข้อมูลของฉัน">${esc(s.first.charAt(0))}</button>` : '')
     : (route === 'login' ? '' : `<button class="chip-btn" data-go="login">เข้าสู่ระบบ</button>`);
 
   const tabs = $('#tabbar');
-  if (!authed || state.mustChange || !state.boot || session.isAdmin()) { tabs.hidden = true; return; }
+  if (!authed || state.mustChange || !state.boot || session.isStaff()) { tabs.hidden = true; return; }
   tabs.hidden = false;
   const items = [{ route: 'app', label: 'หน้าหลัก', icon: 'home' }]
     .concat(state.boot.modules
@@ -130,11 +134,12 @@ async function viewHome() {
     ${helloBlock('', h.school || '')}
     ${h.maintenance ? alertBox('ระบบปิดปรับปรุงชั่วคราว ดูได้เฉพาะหน้านี้', 'warn') : ''}
     ${banner}
+    ${lunchCard(h.lunch)}
     ${news ? `<section class="card"><h3>ประกาศ</h3>${news}</section>` : ''}
     ${events ? `<section class="card"><h3>ปฏิทินวิชาการ ${h.term ? `<span class="muted small">ภาคเรียน ${esc(h.term)}</span>` : ''}</h3>${events}</section>` : ''}
     ${links ? `<section><div class="section-head"><span class="head">ลิงก์ด่วน</span></div><div class="tiles" style="margin-top:12px">${links}</div></section>` : ''}
     ${session.get()
-      ? `<button class="btn btn-navy" data-go="${session.isAdmin() ? 'admin' : 'app'}">${session.isAdmin() ? 'ไปหน้าแอดมิน' : 'ไปที่ข้อมูลของฉัน'}</button>`
+      ? `<button class="btn btn-navy" data-go="${session.isStaff() ? session.staffHome() : 'app'}">${session.isStaff() ? 'ไปหน้าบุคลากร' : 'ไปที่ข้อมูลของฉัน'}</button>`
       : `<button class="btn btn-gold" data-go="login">เข้าสู่ระบบ</button>`}
     ${h.privacyUrl ? `<p class="center small"><a href="${esc(h.privacyUrl)}" target="_blank" rel="noopener">ประกาศความเป็นส่วนตัว</a></p>` : ''}
   `);
@@ -220,10 +225,10 @@ function initGoogle(clientId) {
 }
 
 function afterLogin(r) {
-  session.set(r.token, !!r.admin);
+  session.set(r.token, r.staff ? r.roles : []);
   state.mustChange = !!r.mustChange;
   state.boot = null;
-  go(r.admin ? 'admin' : state.mustChange ? 'password' : 'app');
+  go(r.staff ? session.staffHome() : state.mustChange ? 'password' : 'app');
 }
 
 /* ==================== ตั้ง / เปลี่ยนรหัสผ่าน ==================== */

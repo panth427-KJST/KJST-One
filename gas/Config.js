@@ -83,15 +83,3 @@ class AppError extends Error {
   }
 }
 
-/** โฟลเดอร์ย่อยใน CONFIG.DRIVE_ROOT_ID (หาเจอใช้ของเดิม ไม่เจอสร้างใหม่) จำ ID ไว้ใน Script Properties */
-function driveSubfolder_(name) {
-  const props = PropertiesService.getScriptProperties();
-  const key = 'FOLDER_' + name;
-  const id = props.getProperty(key);
-  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* ถูกลบ → สร้างใหม่ */ } }
-  const root = DriveApp.getFolderById(CONFIG.DRIVE_ROOT_ID);
-  const it = root.getFoldersByName(name);
-  const folder = it.hasNext() ? it.next() : root.createFolder(name);
-  props.setProperty(key, folder.getId());
-  return folder;
-}

@@ -19,8 +19,7 @@ const COUNCIL = {
   TITLE_MAX: 80,
   BODY_MAX: 500,
   ANN_MAX_DAYS: 30,   // ต้องตรงกับ ANN_SRC.council ใน Announce.js
-  ANN_SHOW: 3,
-  IMG_MAX_BYTES: 2 * 1024 * 1024
+  ANN_SHOW: 3
 };
 
 /* ==================== สิทธิ์ ==================== */
@@ -106,12 +105,6 @@ function councilGreeting_() {
   return best ? { text: best.message, by: best.by, image: imageUrl_(best.file_id), date: best.date } : null;
 }
 
-function imageUrl_(fileId) {
-  return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fileId) + '=w900';
-}
-
-function greetingFolder_() { return driveSubfolder_('รูปทักทาย'); }
-
 function greetingSave_(session, p) {
   requireCouncil_(session);
   const date = String(p.date || '');
@@ -124,17 +117,7 @@ function greetingSave_(session, p) {
   const old = t.rows.filter(r => r.date === date)[0];
 
   let fileId = old ? old.file_id : '';
-  if (p.image) {
-    const m = String(p.image).match(/^data:(image\/(jpeg|png|webp));base64,(.+)$/);
-    if (!m) throw new AppError('BAD', 'ไฟล์รูปไม่ถูกต้อง');
-    const bytes = Utilities.base64Decode(m[3]);
-    if (bytes.length > COUNCIL.IMG_MAX_BYTES) throw new AppError('BAD', 'รูปใหญ่เกินไป');
-    const blob = Utilities.newBlob(bytes, m[1], 'greeting-' + date + '.' + (m[2] === 'jpeg' ? 'jpg' : m[2]));
-    const file = greetingFolder_().createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    if (fileId) { try { DriveApp.getFileById(fileId).setTrashed(true); } catch (e) { /* ไฟล์เดิมอาจถูกลบไปแล้ว */ } }
-    fileId = file.getId();
-  }
+  if (p.image) fileId = saveImage_('รูปทักทาย', p.image, 'greeting-' + date, fileId);
   if (!fileId) throw new AppError('BAD', 'กรุณาเลือกรูป');
 
   const by = roleInfo_(session.sid).name || 'สภานักเรียน';
@@ -157,7 +140,7 @@ function greetingDelete_(session, p) {
   const t = sheetRows_('Greetings');
   const old = t.rows.filter(r => r.date === date)[0];
   if (old) {
-    try { DriveApp.getFileById(old.file_id).setTrashed(true); } catch (e) { /* ไม่เป็นไร */ }
+    trashFile_(old.file_id);
     t.sh.deleteRow(old._row);
     clearCouncilCache_();
     audit_(session.sid, 'greeting_delete', 'council', session.method, date);

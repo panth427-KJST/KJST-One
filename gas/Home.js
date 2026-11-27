@@ -10,7 +10,7 @@
 function homeContent_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('home');
-  if (hit) return JSON.parse(hit);
+  if (hit) return withLunch_(JSON.parse(hit));
 
   const st = settings_();
   const v = portalDb_().getSheetByName('Home_Content').getDataRange().getDisplayValues();
@@ -42,7 +42,7 @@ function homeContent_() {
     maintenance: st.maintenance === 'TRUE'
   };
   cache.put('home', JSON.stringify(out), CONFIG.CACHE_SECONDS);
-  return out;
+  return withLunch_(out);
 }
 
 /**
@@ -85,5 +85,11 @@ function safeUrl_(u) {
 
 /** เรียกหลังแก้ชีต Home_Content / Settings / Modules ถ้าอยากให้เห็นผลทันที */
 function clearCache() {
-  CacheService.getScriptCache().removeAll(['home', 'settings', 'modules', 'advisors', 'roles', 'ann', 'ann_school']);
+  CacheService.getScriptCache().removeAll(['home', 'settings', 'modules', 'advisors', 'roles', 'ann', 'ann_school', 'staff', 'lunch:' + todayTh_()]);
+}
+
+/** เมนูอาหารกลางวันวันนี้ (ข้อมูลสาธารณะ แคชแยก 5 นาที) */
+function withLunch_(out) {
+  try { out.lunch = lunchToday_(); } catch (e) { out.lunch = null; console.error('lunch: ' + e.message); }
+  return out;
 }

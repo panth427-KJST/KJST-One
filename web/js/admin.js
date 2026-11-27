@@ -4,6 +4,7 @@
 // ============================================================
 import { call } from './api.js';
 import { $, setView, loading, alertBox, icon } from './ui.js';
+import { staffNav, staffLogout } from './staffNav.js';
 import { annListHtml, annFormHtml, readAnnForm, confirmThen } from './annEditor.js';
 
 let data = null;
@@ -18,6 +19,7 @@ export async function viewAdmin() {
 
 function draw(msg = '') {
   setView(`
+    ${staffNav('admin')}
     <div class="hello"><h2 class="greet">ผู้ดูแลระบบ</h2><div class="sub">${icon('key')} ${data.name}@kjst.ac.th</div></div>
     ${msg}
     <div class="section-head"><span class="head">ประกาศจากโรงเรียน</span><button class="mini" id="aNew">+ ประกาศใหม่</button></div>
@@ -26,7 +28,7 @@ function draw(msg = '') {
     <div class="section-head"><span class="head">ประกาศจากสภานักเรียน</span><span class="muted small">ดูอย่างเดียว</span></div>
     <section class="card">${annListHtml(data.council, true)}
       <p class="muted small">ต้องการซ่อน: แก้ status เป็น hidden ในชีต Announcements ของ Portal_DB</p></section>
-    <button class="btn btn-ghost" data-action="logout">${icon('logout')} ออกจากระบบ</button>
+    ${staffLogout()}
   `);
   $('#aNew').addEventListener('click', () => { editAnn = {}; draw(); $('#aTitle').focus(); });
   document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
