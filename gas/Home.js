@@ -10,7 +10,7 @@
 function homeContent_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('home');
-  if (hit) return withLunch_(JSON.parse(hit));
+  if (hit) return withLive_(JSON.parse(hit));
 
   const st = settings_();
   const v = portalDb_().getSheetByName('Home_Content').getDataRange().getDisplayValues();
@@ -42,7 +42,7 @@ function homeContent_() {
     maintenance: st.maintenance === 'TRUE'
   };
   cache.put('home', JSON.stringify(out), CONFIG.CACHE_SECONDS);
-  return withLunch_(out);
+  return withLive_(out);
 }
 
 /**
@@ -88,8 +88,16 @@ function clearCache() {
   CacheService.getScriptCache().removeAll(['home', 'settings', 'modules', 'advisors', 'roles', 'ann', 'ann_school', 'staff', 'lunch:' + todayTh_()]);
 }
 
-/** เมนูอาหารกลางวันวันนี้ (ข้อมูลสาธารณะ แคชแยก 5 นาที) */
-function withLunch_(out) {
-  try { out.lunch = lunchToday_(); } catch (e) { out.lunch = null; console.error('lunch: ' + e.message); }
+/**
+ * ข้อมูลสาธารณะที่เปลี่ยนบ่อย (แต่ละส่วนมีแคชของตัวเอง 1–5 นาที) — เห็นได้โดยไม่ต้องเข้าสู่ระบบ
+ *   รูปทักทายประธาน · ประกาศจากโรงเรียน (เฉพาะที่ส่งถึงทุกคน) · ประกาศจากสภานักเรียน · เมนูอาหารกลางวัน
+ *   ประกาศโรงเรียนที่ระบุระดับชั้น/ห้อง จะเห็นเฉพาะหลังเข้าสู่ระบบ (Dashboard)
+ */
+function withLive_(out) {
+  const safe = (name, fn, dflt) => { try { return fn(); } catch (e) { console.error(name + ': ' + e.message); return dflt; } };
+  out.greeting = safe('greeting', () => councilGreeting_() || todayGreeting_(), null);
+  out.schoolNews = safe('school news', () => annActive_('school', null), []);
+  out.announcements = safe('announce', () => activeAnnouncements_(null), []);
+  out.lunch = safe('lunch', () => lunchToday_(), null);
   return out;
 }

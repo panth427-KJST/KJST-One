@@ -16,7 +16,7 @@ import { MODULES } from './modules/index.js';
 import { viewCouncil } from './council.js';
 import { viewAdmin } from './admin.js';
 import { viewLunch, lunchCard } from './lunch.js';
-import { dashboardHtml, MODULE_ICON } from './dashboard.js';
+import { dashboardHtml, liveBlocks, MODULE_ICON } from './dashboard.js';
 
 const state = {
   home: null,        // เนื้อหาหน้า Home
@@ -127,12 +127,17 @@ async function viewHome() {
     return `<div class="kv"><span>${esc(ev.title)}</span><span class="tag">${d ? esc(d.d + ' ' + d.m) : ''}</span></div>`;
   }).join('');
 
+  const live = liveBlocks(h);
+
   const links = (h.links || []).map(l =>
     `<a class="link-tile" href="${esc(l.url)}" target="_blank" rel="noopener">${icon('link')}${esc(l.title)}</a>`).join('');
 
   setView(`
     ${helloBlock('', h.school || '')}
     ${h.maintenance ? alertBox('ระบบปิดปรับปรุงชั่วคราว ดูได้เฉพาะหน้านี้', 'warn') : ''}
+    ${live.greet}
+    ${live.schoolBlock}
+    ${live.annBlock}
     ${banner}
     ${lunchCard(h.lunch)}
     ${news ? `<section class="card"><h3>ประกาศ</h3>${news}</section>` : ''}
