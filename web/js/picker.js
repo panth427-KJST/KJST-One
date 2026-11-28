@@ -13,16 +13,17 @@ export function dayLabel(ymd, today) {
   return i === 0 ? `วันนี้ · ${base}` : i === 1 ? `พรุ่งนี้ · ${base}` : base;
 }
 /** ย่อรูปในเครื่องก่อนส่ง: กว้าง/สูงไม่เกิน 900 px, JPEG คุณภาพ 0.82 */
-export function shrinkImage(file) {
+/** ย่อรูปในเครื่อง: ด้านยาวไม่เกิน max px (ประกาศใช้ 1600 ให้อ่านตัวหนังสือบนโปสเตอร์ได้) */
+export function shrinkImage(file, max = 900, quality = 0.82) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(img.src);
-      resolve(c.toDataURL('image/jpeg', 0.82));
+      resolve(c.toDataURL('image/jpeg', quality));
     };
     img.onerror = () => reject(new Error('เปิดไฟล์รูปนี้ไม่ได้'));
     img.src = URL.createObjectURL(file);

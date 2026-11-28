@@ -154,7 +154,7 @@ function activeAnnouncements_(student) { return annActive_('council', student); 
 
 function announceSave_(session, p) {
   requireCouncil_(session);
-  annSave_('council', session.sid, session.method, { id: p.id, title: p.title, body: p.body, publishAt: p.publishAt, expireAt: p.expireAt });
+  annSave_('council', session.sid, session.method, { id: p.id, title: p.title, body: p.body, publishAt: p.publishAt, expireAt: p.expireAt, image: p.image, removeImage: p.removeImage });
   return councilList_(session);
 }
 

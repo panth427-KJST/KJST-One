@@ -2,7 +2,11 @@
 //  annEditor.js — ส่วนจัดการประกาศ (ใช้ร่วม: สภานักเรียน + แอดมินโรงเรียน)
 //  opts.full = true → มีช่อง กลุ่มผู้รับ + ประกาศด่วน (ประกาศจากโรงเรียน)
 // ============================================================
-import { esc, $ } from './ui.js';
+import { esc, $, icon, alertBox } from './ui.js';
+import { shrinkImage } from './picker.js';
+
+// รูปที่เลือกใหม่ (data URL) / สั่งลบรูปเดิม — รีเซ็ตทุกครั้งที่เปิดฟอร์ม
+let pendingImage = null, removeImage = false;
 
 const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const STATE = { live: ['กำลังแสดง', 'st-live'], scheduled: ['ตั้งเวลาไว้', 'st-sched'], expired: ['หมดอายุ', 'st-exp'], hidden: ['ถูกซ่อน', 'st-hide'] };
@@ -24,7 +28,8 @@ export function annListHtml(items, readOnly = false) {
     const [label, cls] = STATE[a.state] || ['', ''];
     const tags = [a.level === 'urgent' ? '<span class="st st-hide">ด่วน</span>' : '', a.audience ? `<span class="st st-exp">${esc(a.audience)}</span>` : ''].join(' ');
     return `<div class="ann-row">
-      <div class="ann-top"><b>${esc(a.title)}</b><span class="st ${cls}">${label}</span></div>
+      ${a.image ? `<img class="ann-thumb" src="${esc(a.image)}" alt="" loading="lazy">` : ''}
+      <div class="ann-top"><b>${esc(a.title || '(ประกาศรูปภาพ)')}</b><span class="st ${cls}">${label}</span></div>
       ${a.body ? `<div class="small">${esc(a.body)}</div>` : ''}
       <div class="muted small">${esc(timeLabel(a.publishAt))} → ${esc(timeLabel(a.expireAt))} ${tags}</div>
       ${readOnly ? '' : `<div class="row2"><button class="mini" data-edit="${esc(a.id)}">แก้ไข</button><button class="mini danger" data-del="${esc(a.id)}">ลบ</button></div>`}
@@ -34,10 +39,17 @@ export function annListHtml(items, readOnly = false) {
 
 /** ฟอร์มประกาศ (a = {} คือประกาศใหม่) */
 export function annFormHtml(a, limits, full = false) {
+  pendingImage = null; removeImage = false;
   return `
     <section class="card form" id="aEditor">
       <h3>${a.id ? 'แก้ไขประกาศ' : 'ประกาศใหม่'}</h3>
-      <label for="aTitle">หัวเรื่อง</label>
+      <label>รูปประกาศ <span class="muted small">ไม่บังคับ · โปสเตอร์แนวนอนหรือแนวตั้งก็ได้</span></label>
+      <div class="preview" id="aPrev" data-old="${esc(a.image || '')}">${previewHtml(a.image)}</div>
+      <div class="row2">
+        <label class="btn btn-ghost file-btn">${icon('image')}เลือกรูป<input id="aFile" type="file" accept="image/*" hidden></label>
+        <button class="btn btn-ghost" id="aImgDel" type="button" ${a.image ? '' : 'hidden'}>เอารูปออก</button>
+      </div>
+      <label for="aTitle">หัวเรื่อง <span class="muted small">ไม่บังคับถ้ามีรูป</span></label>
       <input id="aTitle" maxlength="${limits.TITLE_MAX}" value="${esc(a.title || '')}" placeholder="หัวเรื่องสั้น ๆ">
       <label for="aBody">รายละเอียด</label>
       <textarea id="aBody" maxlength="${limits.BODY_MAX}" rows="4">${esc(a.body || '')}</textarea>
@@ -56,12 +68,36 @@ export function annFormHtml(a, limits, full = false) {
     </section>`;
 }
 
+function previewHtml(src) {
+  return src ? `<img src="${esc(src)}" alt="ตัวอย่างรูปประกาศ">` : '<span class="muted small">ไม่มีรูป</span>';
+}
+
+/** ผูกปุ่มเลือก/เอารูปออกในฟอร์ม (เรียกหลังวาดฟอร์ม) — ไม่วาดฟอร์มใหม่ ข้อความที่พิมพ์จึงไม่หาย */
+export function bindAnnImage() {
+  const file = $('#aFile'), del = $('#aImgDel'), prev = $('#aPrev');
+  if (!file) return;
+  file.addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    prev.innerHTML = '<span class="muted small">กำลังย่อรูป…</span>';
+    try {
+      pendingImage = await shrinkImage(f, 1600, 0.85); removeImage = false;
+      prev.innerHTML = previewHtml(pendingImage); del.hidden = false;
+    } catch (err) { prev.innerHTML = previewHtml(prev.dataset.old); $('#aMsg').innerHTML = alertBox(err.message); }
+    file.value = '';
+  });
+  del.addEventListener('click', () => {
+    pendingImage = null; removeImage = !!prev.dataset.old;
+    prev.innerHTML = previewHtml(''); del.hidden = true;
+  });
+}
+
 /** อ่านค่าจากฟอร์ม */
 export function readAnnForm(id) {
   return {
     id: id || '', title: $('#aTitle').value, body: $('#aBody').value,
     publishAt: $('#aPub').value, expireAt: $('#aExp').value,
-    audience: $('#aAud')?.value || '', level: $('#aUrgent')?.checked ? 'urgent' : 'normal'
+    audience: $('#aAud')?.value || '', level: $('#aUrgent')?.checked ? 'urgent' : 'normal',
+    image: pendingImage, removeImage: removeImage
   };
 }
 

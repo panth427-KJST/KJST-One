@@ -6,7 +6,7 @@
 import { call } from './api.js';
 import { esc, $, setView, loading, alertBox, icon } from './ui.js';
 import { shrinkImage, dayLabel } from './picker.js';
-import { annListHtml, annFormHtml, readAnnForm, confirmThen } from './annEditor.js';
+import { annListHtml, annFormHtml, readAnnForm, bindAnnImage, confirmThen } from './annEditor.js';
 
 let data = null;          // ผลจาก councilList
 let editDate = null;      // วันที่กำลังแก้รูป
@@ -91,6 +91,7 @@ function bind() {
   document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', e =>
     confirmThen(e.target, () => save('announceDelete', { id: b.dataset.del }, null, null, 'ลบประกาศแล้ว'))));
   if ($('#aSave')) {
+    bindAnnImage();
     $('#aSave').addEventListener('click', () => save('announceSave', readAnnForm(editAnn.id), '#aSave', '#aMsg', 'บันทึกประกาศแล้ว'));
     $('#aCancel').addEventListener('click', () => { editAnn = null; draw(); });
   }

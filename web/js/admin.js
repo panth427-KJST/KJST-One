@@ -5,7 +5,7 @@
 import { call } from './api.js';
 import { $, setView, loading, alertBox, icon } from './ui.js';
 import { staffNav, staffLogout } from './staffNav.js';
-import { annListHtml, annFormHtml, readAnnForm, confirmThen } from './annEditor.js';
+import { annListHtml, annFormHtml, readAnnForm, bindAnnImage, confirmThen } from './annEditor.js';
 
 let data = null;
 let editAnn = null;
@@ -37,6 +37,7 @@ function draw(msg = '') {
   document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', e =>
     confirmThen(e.target, () => save('schoolAnnDelete', { id: b.dataset.del }, 'ลบประกาศแล้ว'))));
   if ($('#aSave')) {
+    bindAnnImage();
     $('#aSave').addEventListener('click', () => save('schoolAnnSave', readAnnForm(editAnn.id), 'บันทึกประกาศแล้ว'));
     $('#aCancel').addEventListener('click', () => { editAnn = null; draw(); });
   }

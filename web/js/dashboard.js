@@ -57,7 +57,7 @@ export function liveBlocks(b) {
 
   // ประกาศจากสภานักเรียน — ไม่มีประกาศ = ไม่แสดงส่วนนี้
   const anns = (b.announcements || []).map(a => `
-    <div class="ann"><b>${esc(a.title)}</b>${a.body ? `<div class="small">${esc(a.body)}</div>` : ''}</div>`).join('');
+    <div class="ann">${annImg(a)}${a.title ? `<b>${esc(a.title)}</b>` : ''}${a.body ? `<div class="small">${esc(a.body)}</div>` : ''}</div>`).join('');
   const annBlock = anns ? `
     <section class="card ann-card" aria-label="ประกาศจากสภานักเรียน">
       <h3>${icon('megaphone')}ประกาศจากสภานักเรียน</h3>${anns}
@@ -65,11 +65,18 @@ export function liveBlocks(b) {
 
   // ประกาศจากโรงเรียน — อยู่ใต้รูปทักทาย ไม่มีประกาศ = ไม่แสดง
   const school = (b.schoolNews || []).map(a => `
-    <div class="ann ${a.level === 'urgent' ? 'urgent' : ''}">${a.level === 'urgent' ? '<span class="st st-hide">ด่วน</span> ' : ''}<b>${esc(a.title)}</b>${a.body ? `<div class="small">${esc(a.body)}</div>` : ''}</div>`).join('');
+    <div class="ann ${a.level === 'urgent' ? 'urgent' : ''}">${annImg(a)}${a.level === 'urgent' ? '<span class="st st-hide">ด่วน</span> ' : ''}${a.title ? `<b>${esc(a.title)}</b>` : ''}${a.body ? `<div class="small">${esc(a.body)}</div>` : ''}</div>`).join('');
   const schoolBlock = school ? `
     <section class="card ann-card school" aria-label="ประกาศจากโรงเรียน">
       <h3>${icon('school')}ประกาศจากโรงเรียน</h3>${school}
     </section>` : '';
 
   return { greet, annBlock, schoolBlock };
+}
+
+/** รูปประกาศ: แสดงเต็มกว้างไม่ครอป (โปสเตอร์ต้องเห็นครบ) แตะเพื่อเปิดรูปเต็มขยายอ่านได้ */
+function annImg(a) {
+  if (!a.image) return '';
+  return `<a class="ann-img" href="${esc(a.image)}" target="_blank" rel="noopener" aria-label="เปิดรูปประกาศขนาดเต็ม">
+    <img src="${esc(a.image)}" alt="${esc(a.title || 'ประกาศ (รูปภาพ)')}" loading="lazy"><span class="zoom">แตะเพื่อขยาย</span></a>`;
 }

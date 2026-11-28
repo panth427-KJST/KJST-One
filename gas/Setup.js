@@ -18,8 +18,8 @@ const PORTAL_TABS = {
   AuditLog: ['timestamp', 'student_id', 'action', 'module', 'method', 'result'],
   Roles: ['student_id', 'role', 'display_name', 'note'],
   Greetings: ['date', 'file_id', 'message', 'by', 'created_by', 'updated_at', 'status'],
-  Announcements: ['id', 'title', 'body', 'publish_at', 'expire_at', 'created_by', 'updated_at', 'status'],
-  SchoolNews: ['id', 'title', 'body', 'publish_at', 'expire_at', 'audience', 'level', 'created_by', 'updated_at', 'status'],
+  Announcements: ['id', 'title', 'body', 'publish_at', 'expire_at', 'created_by', 'updated_at', 'status', 'file_id'],
+  SchoolNews: ['id', 'title', 'body', 'publish_at', 'expire_at', 'audience', 'level', 'created_by', 'updated_at', 'status', 'file_id'],
   Staff: ['email', 'role', 'display_name', 'note'],
   Lunch: ['date', 'file_id', 'items', 'note', 'ai_image', 'created_by', 'updated_at', 'status']
 };
@@ -83,6 +83,14 @@ function setup() {
       if (name === 'Settings') sh.getRange(2, 1, DEFAULT_SETTINGS.length, 3).setValues(DEFAULT_SETTINGS);
       if (name === 'Home_Content') sh.getRange(2, 1, DEFAULT_HOME.length, 7).setValues(DEFAULT_HOME);
       if (name === 'Modules') sh.getRange(2, 1, DEFAULT_MODULES.length, 9).setValues(DEFAULT_MODULES);
+    } else {
+      // ชีตเดิม: เพิ่มคอลัมน์ใหม่ที่ยังไม่มีต่อท้าย (ไม่ย้าย/ไม่ลบคอลัมน์เดิม)
+      const have = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getDisplayValues()[0];
+      const missing = PORTAL_TABS[name].filter(h => have.indexOf(h) < 0);
+      if (missing.length) {
+        sh.getRange(1, have.filter(String).length + 1, 1, missing.length).setValues([missing])
+          .setFontWeight('bold').setBackground('#1E3A8A').setFontColor('#FFFFFF');
+      }
     }
   });
   const blank = ss.getSheetByName('Sheet1') || ss.getSheetByName('ชีต1');
@@ -95,6 +103,7 @@ function setup() {
   // ตรวจว่าเข้าถึงโฟลเดอร์หลักใน Drive ได้ (สร้างโฟลเดอร์ย่อย "รูปทักทาย" ไว้เลย)
   driveSubfolder_('รูปทักทาย');
   driveSubfolder_(LUNCH.FOLDER);
+  driveSubfolder_(ANN_FOLDER);
 
   CacheService.getScriptCache().removeAll(['settings', 'home', 'modules']);
   Logger.log('Portal_DB: ' + ss.getUrl());

@@ -22,8 +22,9 @@ function driveSubfolder_(name) {
   return folder;
 }
 
-function imageUrl_(fileId) {
-  return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fileId) + '=w900';
+/** ลิงก์รูปผ่าน CDN ของ Google (width = ความกว้างสูงสุด, ค่าเริ่มต้น 900) */
+function imageUrl_(fileId, width) {
+  return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fileId) + '=w' + (width || 900);
 }
 
 /** บันทึกรูปจาก data URL ลงโฟลเดอร์ย่อย แล้วย้ายไฟล์เดิม (ถ้ามี) ลงถังขยะ → คืน file id ใหม่ */
