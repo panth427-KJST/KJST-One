@@ -5,7 +5,9 @@
 // ============================================================
 import profile from './profile.js';
 import timetable from './timetable.js';
+import attendance from './attendance.js';
+import score from './score.js';
 
-const list = [profile, timetable];
+const list = [profile, timetable, attendance, score];
 
 export const MODULES = Object.fromEntries(list.map(m => [m.id, m]));

@@ -1,0 +1,66 @@
+/* ============================================================
+   modules.css — สไตล์หน้าระบบย่อย: ตารางเรียน · เวลาเรียน · ผลการเรียน
+   ============================================================ */
+/* ตารางเรียน */
+.tile .warn { color: #DC2626; font-weight: 600; }
+.tt-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; }
+.tt-day { position: relative; font: inherit; font-family: var(--head); font-weight: 600; padding: 8px 0 6px; border-radius: 14px; border: 1px solid var(--line); background: #fff; color: var(--navy); cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.tt-day small { font-family: var(--body); font-weight: 400; font-size: .7rem; color: var(--muted); }
+.tt-day.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.tt-day.on small { color: #C7D2FE; }
+.tt-day .dot { position: absolute; top: 5px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; }
+.tt-list { padding: 6px 14px; }
+.tt-row { display: grid; grid-template-columns: 88px 1fr; gap: 10px; padding: 10px 0; border-top: 1px dashed var(--line); align-items: start; }
+.tt-row:first-child { border-top: 0; }
+.tt-row .t { font-family: var(--head); font-size: .82rem; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+.tt-row .subj { font-weight: 600; }
+.tt-row.hr .subj, .tt-row.meet .subj, .tt-row.lunch .subj { color: var(--muted); font-weight: 400; }
+.tt-row.lunch { background: #FFF7E6; border-radius: 10px; padding: 6px 8px; margin: 2px -8px; border-top: 0; }
+.tt-row.now { background: #EEF2FF; border-radius: 12px; padding: 10px 8px; margin: 0 -8px; border-top: 0; }
+.now-tag { display: inline-block; width: max-content; font-size: .68rem; background: var(--navy); color: #fff; padding: 1px 8px; border-radius: 999px; }
+.chip { display: inline-block; margin-top: 4px; font-size: .78rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
+.ch-sub { background: #FEF3C7; color: #92400E; }
+.ch-move { background: #DBEAFE; color: #1E3A8A; }
+.ch-swap { background: #EDE9FE; color: #5B21B6; }
+.ch-away { background: #D1FAE5; color: #065F46; }
+.ch-row { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px dashed var(--line); font-size: .9rem; }
+.ch-row:first-of-type { border-top: 0; }
+.ch-row .chip { margin: 0; white-space: nowrap; }
+/* เวลาเรียน */
+.a-ok { --c: #059669; --bg: #D1FAE5; } .a-late { --c: #B45309; --bg: #FEF3C7; } .a-leave { --c: #2563EB; --bg: #DBEAFE; }
+.a-off { --c: #7C3AED; --bg: #EDE9FE; } .a-abs { --c: #DC2626; --bg: #FEE2E2; } .a-none { --c: #64748B; --bg: #F1F5F9; }
+.att-today { background: var(--bg); border-left: 8px solid var(--c); }
+.att-big { font-family: var(--head); font-weight: 600; font-size: 1.6rem; color: var(--c); }
+.att-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.att-stat { background: var(--bg); border-radius: 14px; padding: 8px 2px; text-align: center; display: flex; flex-direction: column; }
+.att-stat b { font-family: var(--head); font-size: 1.4rem; color: var(--c); line-height: 1.2; }
+.att-stat span { font-size: .72rem; color: #334155; }
+.att-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-family: var(--head); }
+.att-nav .mini:disabled { opacity: .3; }
+.att-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.att-grid .dow { font-size: .72rem; color: var(--muted); padding-bottom: 2px; }
+.att-day { position: relative; aspect-ratio: 1; border: 0; border-radius: 10px; font: inherit; font-family: var(--head); font-size: .85rem; background: transparent; color: #CBD5E1; }
+.att-day[class*="a-"] { background: var(--bg); color: var(--c); font-weight: 600; cursor: pointer; }
+.att-day.today { outline: 2px solid var(--navy); }
+.att-day.on { box-shadow: 0 0 0 3px var(--c) inset; }
+.att-day .dress { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: #F59E0B; }
+.att-pick { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: var(--bg); color: #1E293B; font-size: .9rem; }
+.att-pick b { color: var(--c); }
+.att-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; font-size: .72rem; color: var(--muted); }
+.att-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 4px; vertical-align: -1px; }
+.att-legend i.dress-l { background: #F59E0B; border-radius: 50%; }
+/* ผลการเรียน */
+.grd-terms { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.grd-head { display: flex; gap: 14px; align-items: center; background: var(--navy); color: #fff; }
+.grd-gpa { display: flex; flex-direction: column; align-items: center; background: rgba(255,255,255,.12); border-radius: 18px; padding: 10px 18px; }
+.grd-gpa span { font-size: .8rem; color: #C7D2FE; } .grd-gpa b { font-family: var(--head); font-size: 2.3rem; line-height: 1.1; color: #FBBF24; } .grd-gpa small { font-size: .72rem; color: #C7D2FE; }
+.grd-facts { display: flex; flex-direction: column; gap: 4px; }
+.grd-facts b { font-family: var(--head); font-size: 1.2rem; } .grd-facts span { font-size: .85rem; color: #C7D2FE; margin-left: 2px; }
+.grd-row { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px dashed var(--line); }
+.grd-row:first-child { border-top: 0; }
+.grd-g { flex: none; min-width: 64px; text-align: center; border-radius: 12px; padding: 4px 8px; display: flex; flex-direction: column; }
+.grd-g b { font-family: var(--head); font-size: 1.25rem; line-height: 1.2; } .grd-g span { font-size: .68rem; opacity: .8; }
+.g-a { background: #D1FAE5; color: #065F46; } .g-b { background: #DBEAFE; color: #1E3A8A; } .g-c { background: #FEF3C7; color: #92400E; } .g-f { background: #FEE2E2; color: #B91C1C; }
+.grd-bar { display: grid; grid-template-columns: 82px 1fr 40px; gap: 8px; align-items: center; font-size: .82rem; padding: 3px 0; }
+.grd-bar div { height: 10px; background: #F1EADB; border-radius: 99px; overflow: hidden; } .grd-bar i { display: block; height: 100%; background: var(--gold); border-radius: 99px; }
+.grd-bar b { font-family: var(--head); text-align: right; }
