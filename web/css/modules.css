@@ -68,3 +68,25 @@
 .pend-note { font-size: .8rem; color: #B91C1C; margin-top: 2px; }
 .chip.fx { font-size: .7rem; padding: 1px 8px; vertical-align: 2px; }
 .grd-g.pend-b b { font-family: var(--body); font-weight: 700; }
+/* ความประพฤติ */
+.sh-good { --c: #059669; --bg: #ECFDF5; } .sh-mid { --c: #B45309; --bg: #FFFBEB; } .sh-low { --c: #DC2626; --bg: #FEF2F2; }
+.sh-head { display: flex; gap: 16px; align-items: center; background: var(--bg); border-left: 8px solid var(--c); }
+.sh-score { flex: none; width: 104px; height: 104px; border-radius: 50%; background: #fff; border: 6px solid var(--c); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.sh-score b { font-family: var(--head); font-size: 2.2rem; line-height: 1; color: var(--c); } .sh-score span { font-size: .72rem; color: var(--muted); }
+.sh-cert { font-family: var(--head); font-weight: 600; font-size: 1.25rem; color: var(--c); }
+.sh-pm { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-top: 4px; }
+.sh-pm .p, .sh-pm .m { font-family: var(--head); font-weight: 600; } .sh-pm .p { color: #059669; } .sh-pm .m { color: #DC2626; }
+.sh-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 10px 0 14px; }
+.sh-scale div { background: #fff; border-radius: 10px; padding: 6px 2px; text-align: center; display: flex; flex-direction: column; border: 1px solid var(--line); }
+.sh-scale b { font-family: var(--head); font-size: .78rem; } .sh-scale span { font-size: .62rem; color: var(--muted); line-height: 1.2; }
+.sh-scale .on { background: var(--navy); border-color: var(--navy); } .sh-scale .on b, .sh-scale .on span { color: #fff; }
+.sh-now { border-left: 6px solid #F59E0B; }
+.sh-m { padding: 6px 0; border-top: 1px dashed var(--line); } .sh-m:first-child { border-top: 0; }
+.sh-m .chip { margin-left: 6px; }
+.sh-log { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 9px 0; border-top: 1px dashed var(--line); }
+.sh-log:first-child { border-top: 0; }
+.sh-log .pts { font-family: var(--head); font-weight: 600; font-size: 1.15rem; text-align: center; border-radius: 12px; padding: 4px 0; height: max-content; }
+.sh-log .pts.p { background: #D1FAE5; color: #065F46; } .sh-log .pts.m { background: #FEE2E2; color: #B91C1C; }
+.sh-log.off { opacity: .5; }
+.sh-ml { color: #92400E; }
+.sh-dr { padding: 5px 0; border-top: 1px dashed var(--line); } .sh-dr:first-child { border-top: 0; }
