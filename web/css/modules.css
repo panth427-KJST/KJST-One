@@ -64,3 +64,7 @@
 .grd-bar { display: grid; grid-template-columns: 82px 1fr 40px; gap: 8px; align-items: center; font-size: .82rem; padding: 3px 0; }
 .grd-bar div { height: 10px; background: #F1EADB; border-radius: 99px; overflow: hidden; } .grd-bar i { display: block; height: 100%; background: var(--gold); border-radius: 99px; }
 .grd-bar b { font-family: var(--head); text-align: right; }
+.grd-row.pend { background: #FFF5F5; margin: 0 -14px; padding: 9px 14px; border-left: 4px solid #DC2626; }
+.pend-note { font-size: .8rem; color: #B91C1C; margin-top: 2px; }
+.chip.fx { font-size: .7rem; padding: 1px 8px; vertical-align: 2px; }
+.grd-g.pend-b b { font-family: var(--body); font-weight: 700; }

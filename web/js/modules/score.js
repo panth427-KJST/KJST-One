@@ -6,7 +6,13 @@ import { esc, alertBox } from '../ui.js';
 import { call } from '../api.js';
 
 const gradeCls = g => g === '' || g == null ? '' : Number(g) >= 3.5 ? 'g-a' : Number(g) >= 2.5 ? 'g-b' : Number(g) >= 1 ? 'g-c' : 'g-f';
-const showGrade = s => s.status ? s.status + (s.fixed ? ` → ${s.fixed}` : '') : String(s.grade) + (s.fixed ? ` → ${s.fixed}` : '');
+// ผลที่ยังต้องดำเนินการ: status = ร | มส หรือเกรด 0 · fixed = "แก้ 0" / "แก้ ร" เมื่อแก้แล้ว (เกรดใหม่อยู่ใน grade)
+const PENDING = {
+  '0': ['ไม่ผ่านเกณฑ์', 'ติดต่อครูประจำวิชาเพื่อสอบแก้ตัว'],
+  'ร': ['รอการตัดสินผลการเรียน', 'ส่งงาน/สอบที่ค้างกับครูประจำวิชา'],
+  'มส': ['ไม่มีสิทธิ์สอบ (เวลาเรียนไม่ถึง 80%)', 'ติดต่อครูประจำวิชาเพื่อเรียนเพิ่ม/ขอสิทธิ์สอบ']
+};
+const pendingOf = s => s.status || (String(s.grade) === '0' ? '0' : '');
 
 const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const dateTh = ymd => { const p = String(ymd).split('-').map(Number); return p.length === 3 && p[0] ? `${p[2]} ${TH_MON[p[1] - 1]} ${p[0] + 543}` : ymd; };
@@ -38,16 +44,26 @@ function render() {
     `<button class="tt-day ${t === r.term ? 'on' : ''}" data-term="${esc(t)}">ภาค ${esc(t)}</button>`).join('')}</nav>` : '';
   const fix = r.n0 + r.nR + r.nMs;
 
-  const subjects = r.subjects.map(s => `
-    <div class="grd-row">
-      <div><b>${esc(s.name)}</b><div class="muted small">${esc(s.code)} · ${esc(s.type)} · ${esc(s.cr)} นก.${s.time !== '' && s.time != null ? ` · เวลาเรียน ${esc(s.time)}%` : ''}</div></div>
-      <div class="grd-g ${s.status ? 'g-f' : gradeCls(s.fixed || s.grade)}"><b>${esc(showGrade(s))}</b><span>${esc(s.score)} คะแนน</span></div>
-    </div>`).join('');
+  const fixedN = r.subjects.filter(s => s.fixed).length;
+  const subjects = r.subjects.map(s => {
+    const pend = pendingOf(s);
+    const badge = pend
+      ? `<div class="grd-g g-f pend-b"><b>${esc(pend)}</b><span>${s.score !== '' && s.score != null ? esc(s.score) + ' คะแนน' : ''}</span></div>`
+      : `<div class="grd-g ${gradeCls(s.grade)}"><b>${esc(s.grade === '' ? '-' : s.grade)}</b><span>${esc(s.score)} คะแนน</span></div>`;
+    return `
+    <div class="grd-row ${pend ? 'pend' : ''}">
+      <div><b>${esc(s.name)}</b>${s.fixed ? ` <span class="chip ch-away fx">${esc(s.fixed)} แล้ว</span>` : ''}
+        <div class="muted small">${esc(s.code)} · ${esc(s.type)} · ${esc(s.cr)} นก.${s.time !== '' && s.time != null ? ` · เวลาเรียน ${esc(s.time)}%` : ''}</div>
+        ${pend ? `<div class="pend-note"><b>${esc(PENDING[pend][0])}</b> — ${esc(PENDING[pend][1])}</div>` : ''}</div>
+      ${badge}
+    </div>`;
+  }).join('');
 
   const groups = r.groups.map(g => `
-    <div class="grd-bar"><span>${esc(g.name)}</span><div><i style="width:${Math.max(0, Math.min(100, Number(g.avg) / 4 * 100))}%"></i></div><b>${esc(Number(g.avg).toFixed(2))}</b></div>`).join('');
+    <div class="grd-bar"><span>${esc(g.name)}</span><div><i style="width:${g.avg == null ? 0 : Math.max(0, Math.min(100, Number(g.avg) / 4 * 100))}%"></i></div><b>${g.avg == null ? '—' : esc(Number(g.avg).toFixed(2))}</b></div>`).join('');
 
-  const acts = r.activities.map(a => `<span class="chip ${a.result === 'ผ' ? 'ch-away' : 'ch-sub'}">${esc(a.name)} · ${a.result === 'ผ' ? 'ผ่าน' : esc(a.result || '-')}</span>`).join(' ');
+  const acts = r.activities.map(a => `<span class="chip ${a.result === 'ผ' ? 'ch-away' : 'g-f'}">${esc(a.name)} · ${a.result === 'ผ' ? 'ผ่าน' : a.result === 'มผ' ? 'ไม่ผ่าน' : esc(a.result || '-')}</span>`).join(' ');
+  const actFail = r.activities.filter(a => a.result === 'มผ').length;
 
   return `${terms}
     <section class="card grd-head">
@@ -58,7 +74,8 @@ function render() {
         <div><b>${esc(r.crGet)}</b><span>/${esc(r.crReg)} หน่วยกิต</span></div>
       </div>
     </section>
-    ${fix ? alertBox(`มีวิชาที่ต้องดำเนินการ: 0 = ${r.n0} · ร = ${r.nR} · มส = ${r.nMs} — ติดต่อครูประจำวิชา`) : ''}
+    ${fix || actFail ? alertBox(`ยังต้องดำเนินการ ${[r.n0 ? `0 จำนวน ${r.n0} วิชา` : '', r.nR ? `ร จำนวน ${r.nR} วิชา` : '', r.nMs ? `มส จำนวน ${r.nMs} วิชา` : '', actFail ? `กิจกรรมไม่ผ่าน ${actFail}` : ''].filter(Boolean).join(' · ')} — ดูรายละเอียดในรายวิชาด้านล่าง`) : ''}
+    ${fixedN ? `<div class="alert alert-ok">แก้ผลการเรียนแล้ว ${fixedN} วิชา · เกรดที่แสดงเป็นผลหลังแก้</div>` : ''}
     <div class="section-head"><span class="head">รายวิชา</span><span class="muted small">${r.subjects.length} วิชา</span></div>
     <section class="card grd-list">${subjects}</section>
     ${groups ? `<div class="section-head"><span class="head">เฉลี่ยรายกลุ่มสาระ</span></div><section class="card">${groups}</section>` : ''}
