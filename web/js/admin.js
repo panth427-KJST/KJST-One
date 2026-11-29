@@ -5,6 +5,7 @@
 import { call } from './api.js';
 import { $, setView, loading, alertBox, icon } from './ui.js';
 import { staffNav, staffLogout } from './staffNav.js';
+import { loadResets, resetSectionHtml, bindResets } from './resetPanel.js';
 import { annListHtml, annFormHtml, readAnnForm, bindAnnImage, confirmThen } from './annEditor.js';
 
 let data = null;
@@ -12,7 +13,7 @@ let editAnn = null;
 
 export async function viewAdmin() {
   setView(loading());
-  data = await call('adminList');
+  [data] = await Promise.all([call('adminList'), loadResets()]);
   editAnn = null;
   draw();
 }
@@ -28,8 +29,10 @@ function draw(msg = '') {
     <div class="section-head"><span class="head">ประกาศจากสภานักเรียน</span><span class="muted small">ดูอย่างเดียว</span></div>
     <section class="card">${annListHtml(data.council, true)}
       <p class="muted small">ต้องการซ่อน: แก้ status เป็น hidden ในชีต Announcements ของ Portal_DB</p></section>
+    ${resetSectionHtml()}
     ${staffLogout()}
   `);
+  bindResets(m => { draw(); $('#rsMsg').innerHTML = m; $('#rsBox').scrollIntoView({ block: 'center' }); });
   $('#aNew').addEventListener('click', () => { editAnn = {}; draw(); $('#aTitle').focus(); });
   document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
     editAnn = data.school.find(a => a.id === b.dataset.edit); draw(); $('#aTitle').focus();

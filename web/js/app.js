@@ -176,7 +176,14 @@ async function viewLogin() {
         <div id="loginMsg"></div>
         <button class="btn btn-navy" type="submit">เข้าสู่ระบบ</button>
       </form>` : ''}
-      <p class="muted small center">ลืมรหัสผ่าน? ติดต่อ${esc(h.contact || 'ครูที่ปรึกษา')}</p>
+      <p class="center"><button class="link-btn" id="fgOpen" type="button">ลืมรหัสผ่าน?</button></p>
+      <form id="fgForm" class="form forgot" hidden>
+        <label for="fgId">เลขประจำตัวนักเรียน (5 หลัก) หรือเลขประจำตัวประชาชน</label>
+        <input id="fgId" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="เช่น 06797">
+        <div id="fgMsg"></div>
+        <button class="btn btn-ghost" type="submit">ส่งคำขอรีเซ็ตรหัสผ่าน</button>
+        <p class="muted small">มีอีเมล @kjst.ac.th? ใช้ปุ่ม Google เข้าได้ทันทีโดยไม่ต้องใช้รหัสผ่าน</p>
+      </form>
     </section>
     <p class="muted small center">🔒 ข้อมูลของคุณแสดงให้คุณเห็นเท่านั้น ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล</p>
   `);
@@ -187,6 +194,17 @@ async function viewLogin() {
     e.target.value = parts.join('-');
   });
 
+  $('#fgOpen')?.addEventListener('click', () => { $('#fgForm').hidden = !$('#fgForm').hidden; $('#fgId').focus(); });
+  $('#fgForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button'); btn.disabled = true;
+    try {
+      const r = await call('resetRequest', { id: $('#fgId').value });
+      $('#fgMsg').innerHTML = alertBox(r.message, 'ok');
+      $('#fgId').value = '';
+    } catch (err) { $('#fgMsg').innerHTML = alertBox(err.message); }
+    btn.disabled = false;
+  });
   $('#pwForm')?.addEventListener('submit', async e => {
     e.preventDefault();
     const btn = e.target.querySelector('button[type=submit]');

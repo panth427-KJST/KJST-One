@@ -17,7 +17,8 @@
 const PUBLIC_ACTIONS = {
   home: () => homeContent_(),
   loginPassword: (p) => loginPassword_(p),
-  loginGoogle: (p) => loginGoogle_(p)
+  loginGoogle: (p) => loginGoogle_(p),
+  resetRequest: (p) => resetRequest_(p)
 };
 
 const PRIVATE_ACTIONS = {
@@ -25,6 +26,9 @@ const PRIVATE_ACTIONS = {
   module: (s, p) => moduleDetail_(s, p),
   changePassword: (s, p) => changePassword_(s, p),
   councilList: (s) => councilList_(s),
+  resetList: (s) => councilResetList_(s),
+  resetDo: (s, p) => councilResetDo_(s, p),
+  resetReject: (s, p) => councilResetReject_(s, p),
   greetingSave: (s, p) => greetingSave_(s, p),
   greetingDelete: (s, p) => greetingDelete_(s, p),
   announceSave: (s, p) => announceSave_(s, p),
@@ -38,6 +42,9 @@ const STAFF_ACTIONS = {
   schoolAnnSave: (s, p) => schoolAnnSave_(s, p),
   schoolAnnDelete: (s, p) => schoolAnnDelete_(s, p),
   lunchList: (s) => lunchList_(s),
+  resetList: (s) => staffResetList_(s),
+  resetDo: (s, p) => staffResetDo_(s, p),
+  resetReject: (s, p) => staffResetReject_(s, p),
   lunchSave: (s, p) => lunchSave_(s, p),
   lunchDelete: (s, p) => lunchDelete_(s, p),
   logout: PRIVATE_ACTIONS.logout

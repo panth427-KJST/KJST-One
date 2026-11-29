@@ -5,9 +5,9 @@
 
 ## โครงสร้าง
 - `web/` หน้าเว็บ (GitHub Pages) — vanilla JS ES modules ไม่มี build step
-  - `js/app.js` router + หน้าจอ, `js/api.js` เรียก API, `js/ui.js` ตัวช่วย, `js/modules/*.js` 1 ไฟล์ต่อ 1 ระบบ, `js/dashboard.js` หน้าหลักนักเรียน, `js/council.js` จัดการสภานักเรียน (#council), `js/admin.js` หน้าแอดมิน (#admin), `js/lunch.js` เมนูอาหารกลางวัน (#lunch), `js/staffNav.js` แถบเมนูบุคลากร, `js/picker.js` ย่อรูป/ป้ายวัน, `js/annEditor.js` ฟอร์มประกาศที่ใช้ร่วมกัน
+  - `js/app.js` router + หน้าจอ, `js/api.js` เรียก API, `js/ui.js` ตัวช่วย, `js/modules/*.js` 1 ไฟล์ต่อ 1 ระบบ, `js/dashboard.js` หน้าหลักนักเรียน, `js/council.js` จัดการสภานักเรียน (#council), `js/admin.js` หน้าแอดมิน (#admin), `js/lunch.js` เมนูอาหารกลางวัน (#lunch), `js/staffNav.js` แถบเมนูบุคลากร, `js/picker.js` ย่อรูป/ป้ายวัน, `js/annEditor.js` ฟอร์มประกาศที่ใช้ร่วมกัน, `js/resetPanel.js` คำขอรีเซ็ตรหัสผ่าน (สภา + แอดมิน)
 - `gas/` Apps Script Web App (API) — push ด้วย clasp ผ่าน GitHub Actions
-  - `Main.js` router + Guard, `Auth.js`, `Session.js`, `Students.js`, `Modules.js`, `Home.js`, `Council.js` (รูปทักทาย+ประกาศสภานักเรียน, สิทธิ์จากชีต Roles), `Announce.js` (ระบบประกาศใช้ร่วม: council / school), `Admin.js` (บุคลากร: สิทธิ์จาก ADMIN_EMAILS + ชีต Staff, ประกาศจากโรงเรียน), `Lunch.js` (เมนูอาหารกลางวัน role lunch), `Drive.js` (โฟลเดอร์ย่อย + บันทึกรูป), `Audit.js`, `Setup.js`, `modules/*.js`
+  - `Main.js` router + Guard, `Auth.js`, `Session.js`, `Students.js`, `Modules.js`, `Home.js`, `Council.js` (รูปทักทาย+ประกาศสภานักเรียน, สิทธิ์จากชีต Roles), `Announce.js` (ระบบประกาศใช้ร่วม: council / school), `Admin.js` (บุคลากร: สิทธิ์จาก ADMIN_EMAILS + ชีต Staff, ประกาศจากโรงเรียน), `Lunch.js` (เมนูอาหารกลางวัน role lunch), `Drive.js` (โฟลเดอร์ย่อย + บันทึกรูป), `Reset.js` (คำขอรีเซ็ตรหัสผ่าน: นักเรียนขอ → สภา/แอดมินยืนยันตัวตนต่อหน้าแล้วรีเซ็ต), `Audit.js`, `Setup.js`, `modules/*.js`
 
 ## กฎสำคัญ (ห้ามละเมิด)
 1. **PDPA**: ทุก action ที่ไม่ใช่ public ต้องผ่าน Guard ใน `Main.js` โมดูลใช้ `student` ที่ Guard ส่งให้เท่านั้น ห้ามรับรหัสนักเรียนจากหน้าเว็บ

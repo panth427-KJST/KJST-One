@@ -34,7 +34,8 @@ function loginPassword_(payload) {
 
   if (!cred || cred.reset) {
     // ยังไม่เคยตั้งรหัส หรือถูกรีเซ็ต → ใช้วันเกิดเป็นรหัสเริ่มต้น
-    if (!firstLoginOpen_(st)) throw new AppError('FIRST_CLOSED', 'ยังไม่เปิดให้เข้าใช้ครั้งแรก ติดต่อ' + (st.contact || 'ครูที่ปรึกษา'));
+    // ถูกรีเซ็ตโดยสภา/แอดมิน (cred.reset) เข้าได้เสมอ · ยังไม่เคยตั้งรหัส ต้องอยู่ในช่วงเปิดให้เข้าครั้งแรก
+    if (!cred && !firstLoginOpen_(st)) throw new AppError('FIRST_CLOSED', 'ยังไม่เปิดให้เข้าใช้ครั้งแรก ติดต่อ' + (st.contact || 'ครูที่ปรึกษา'));
     const initial = dobToPassword_(s._dobBe);
     if (!initial || digits_(pw) !== initial) { recordFail_(lockKey); throw new AppError('LOGIN', LOGIN_FAILED); }
     mustChange = true;

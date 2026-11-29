@@ -21,13 +21,14 @@ const PORTAL_TABS = {
   Announcements: ['id', 'title', 'body', 'publish_at', 'expire_at', 'created_by', 'updated_at', 'status', 'file_id'],
   SchoolNews: ['id', 'title', 'body', 'publish_at', 'expire_at', 'audience', 'level', 'created_by', 'updated_at', 'status', 'file_id'],
   Staff: ['email', 'role', 'display_name', 'note'],
+  ResetRequests: ['id', 'student_id', 'requested_at', 'status', 'handled_by', 'handled_at'],
   Lunch: ['date', 'file_id', 'items', 'note', 'ai_image', 'created_by', 'updated_at', 'status']
 };
 
 // คอลัมน์ที่ต้องเป็นข้อความ (กัน Sheets แปลงรหัส/วันที่เอง)
 const TEXT_COLUMNS = {
   Credentials: ['A:A'], AuditLog: ['B:B'], EditRequests: ['C:C'],
-  Roles: ['A:A'], Greetings: ['A:A', 'E:E'], Announcements: ['A:A', 'D:F'], SchoolNews: ['A:A', 'D:F'], Lunch: ['A:A', 'F:F']
+  Roles: ['A:A'], Greetings: ['A:A', 'E:E'], Announcements: ['A:A', 'D:F'], SchoolNews: ['A:A', 'D:F'], Lunch: ['A:A', 'F:F'], ResetRequests: ['A:C', 'E:F']
 };
 
 const DEFAULT_SETTINGS = [

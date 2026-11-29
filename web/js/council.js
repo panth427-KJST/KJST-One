@@ -6,6 +6,7 @@
 import { call } from './api.js';
 import { esc, $, setView, loading, alertBox, icon } from './ui.js';
 import { shrinkImage, dayLabel } from './picker.js';
+import { loadResets, resetSectionHtml, bindResets } from './resetPanel.js';
 import { annListHtml, annFormHtml, readAnnForm, bindAnnImage, confirmThen } from './annEditor.js';
 
 let data = null;          // ผลจาก councilList
@@ -15,7 +16,7 @@ let pendingImage = null;  // รูปที่ย่อแล้ว (data URL)
 
 export async function viewCouncil() {
   setView(loading());
-  data = await call('councilList');
+  [data] = await Promise.all([call('councilList'), loadResets()]);
   editDate = null; editAnn = null; pendingImage = null;
   draw();
 }
@@ -62,11 +63,13 @@ function draw(msg = '') {
     <div class="section-head"><span class="head">ประกาศจากสภานักเรียน</span><button class="mini" id="aNew">+ ประกาศใหม่</button></div>
     ${af}
     <section class="card">${anns}</section>
+    ${resetSectionHtml()}
   `);
   bind();
 }
 
 function bind() {
+  bindResets(m => { draw(); $('#rsMsg').innerHTML = m; $('#rsBox').scrollIntoView({ block: 'center' }); });
   document.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => {
     editDate = b.dataset.day; pendingImage = null; draw();
     $('#gEditor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
