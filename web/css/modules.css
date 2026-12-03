@@ -1,31 +1,67 @@
 /* ============================================================
    modules.css — สไตล์หน้าระบบย่อย: ตารางเรียน · เวลาเรียน · ผลการเรียน
    ============================================================ */
-/* ตารางเรียน */
+/* ตารางเรียน (รายสัปดาห์ 5×9) */
 .tile .warn { color: #DC2626; font-weight: 600; }
+.tt-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin: 4px 0 6px; font-family: var(--head); }
+.tt-week { display: flex; gap: 6px; justify-content: flex-end; margin-bottom: 8px; }
+.tt-week .mini:disabled { opacity: .35; }
+.tt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+.tt-grid { --cw: 62px; display: grid; grid-template-columns: 46px repeat(9, minmax(var(--cw), 1fr)); gap: 3px; padding: 4px; min-width: max-content; }
+.tt-h { text-align: center; font-family: var(--head); font-size: .78rem; color: var(--navy); line-height: 1.15; padding: 2px 0; }
+.tt-h small { display: block; font-family: var(--body); font-size: .58rem; color: var(--muted); }
+.tt-h.corner, .tt-d { position: sticky; left: 0; z-index: 2; background: #fff; }
+.tt-d { display: flex; flex-direction: column; justify-content: center; align-items: center; font-family: var(--head); font-size: .82rem; color: var(--navy); border-radius: 10px; line-height: 1.1; }
+.tt-d small { font-family: var(--body); font-size: .6rem; color: var(--muted); }
+.tt-d.today { background: var(--navy); color: #fff; }
+.tt-d.today small { color: #C7D2FE; }
+.tt-hol { grid-column: 2 / -1; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: var(--muted); border-radius: 10px; font-family: var(--head); min-height: 52px; }
+.tt-c { position: relative; font: inherit; text-align: left; min-height: 52px; padding: 4px 5px; border-radius: 10px; border: 1px solid transparent; background: #F4F1EA; color: var(--ink); display: flex; flex-direction: column; gap: 1px; cursor: pointer; overflow: hidden; }
+.tt-c .m { font-family: 'Sarabun', sans-serif; font-size: .76rem; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt-c .s { font-size: .68rem; color: #475569; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt-c .tag { align-self: flex-start; font-size: .6rem; font-weight: 600; padding: 0 5px; border-radius: 6px; background: rgba(255,255,255,.75); line-height: 1.5; }
+.tt-c .pdot { font-style: normal; font-size: .56rem; color: #92400E; }
+.tt-c.k-lunch { background: #FFF1D6; color: var(--gold-dk); align-items: center; justify-content: center; }
+.tt-c.k-free { background: #FAFAF7; border: 1px dashed var(--line); }
+.tt-c.k-meet .m { color: var(--muted); font-weight: 400; }
+.tt-c.now { box-shadow: 0 0 0 2px var(--blue) inset; }
+.tt-c.on { box-shadow: 0 0 0 2px var(--navy); }
+.x-sub, .x-swap, .x-in { background: #FDEBC8; border-color: #D97706; color: #78350F; }
+.x-out { background: #FAFAF7; border: 1px dashed #CBD5E1; color: var(--muted); }
+.x-todo { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
+.x-away { background: #E0F2FE; border-color: #7DD3FC; color: #075985; }
+.pend { border-style: dashed !important; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.55) 0 6px, transparent 6px 12px); }
+.tt-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 2px; font-size: .72rem; color: var(--muted); }
+.tt-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 4px; vertical-align: -2px; border: 1px solid; }
+.l-sub { background: #FDEBC8; border-color: #D97706; } .l-pend { background: #FDEBC8; border: 1px dashed #D97706 !important; }
+.l-todo { background: #FEE2E2; border-color: #FCA5A5; } .l-away { background: #E0F2FE; border-color: #7DD3FC; }
+.tt-pick { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 6px 0 10px; }
+.tt-pick .strike { text-decoration: line-through; color: var(--muted); }
+.tt-chg { margin-top: 6px; padding: 6px 10px; border-radius: 10px; border: 1px solid; font-size: .9rem; }
+.chip { display: inline-block; margin-top: 4px; font-size: .74rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; }
+.ch-away { background: #D1FAE5; color: #065F46; }
+.ch-sub { background: #FEF3C7; color: #92400E; } .ch-move { background: #DBEAFE; color: #1E3A8A; } .ch-swap { background: #EDE9FE; color: #5B21B6; }
+/* แท็บเลือก (ใช้ร่วม: ภาคเรียนในหน้าผลการเรียน) */
 .tt-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; }
 .tt-day { position: relative; font: inherit; font-family: var(--head); font-weight: 600; padding: 8px 0 6px; border-radius: 14px; border: 1px solid var(--line); background: #fff; color: var(--navy); cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-.tt-day small { font-family: var(--body); font-weight: 400; font-size: .7rem; color: var(--muted); }
 .tt-day.on { background: var(--navy); color: #fff; border-color: var(--navy); }
-.tt-day.on small { color: #C7D2FE; }
-.tt-day .dot { position: absolute; top: 5px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; }
-.tt-list { padding: 6px 14px; }
-.tt-row { display: grid; grid-template-columns: 88px 1fr; gap: 10px; padding: 10px 0; border-top: 1px dashed var(--line); align-items: start; }
-.tt-row:first-child { border-top: 0; }
-.tt-row .t { font-family: var(--head); font-size: .82rem; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
-.tt-row .subj { font-weight: 600; }
-.tt-row.hr .subj, .tt-row.meet .subj, .tt-row.lunch .subj { color: var(--muted); font-weight: 400; }
-.tt-row.lunch { background: #FFF7E6; border-radius: 10px; padding: 6px 8px; margin: 2px -8px; border-top: 0; }
-.tt-row.now { background: #EEF2FF; border-radius: 12px; padding: 10px 8px; margin: 0 -8px; border-top: 0; }
-.now-tag { display: inline-block; width: max-content; font-size: .68rem; background: var(--navy); color: #fff; padding: 1px 8px; border-radius: 999px; }
-.chip { display: inline-block; margin-top: 4px; font-size: .78rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
-.ch-sub { background: #FEF3C7; color: #92400E; }
-.ch-move { background: #DBEAFE; color: #1E3A8A; }
-.ch-swap { background: #EDE9FE; color: #5B21B6; }
-.ch-away { background: #D1FAE5; color: #065F46; }
-.ch-row { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px dashed var(--line); font-size: .9rem; }
+.ch-row { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px dashed var(--line); font-size: .88rem; }
 .ch-row:first-of-type { border-top: 0; }
 .ch-row .chip { margin: 0; white-space: nowrap; }
+/* เต็มจอแนวนอน */
+body.tt-lock { overflow: hidden; }
+#ttFull { position: fixed; inset: 0; z-index: 1000; background: var(--bg); display: flex; flex-direction: column; padding: 6px 8px; width: 100vw; height: 100vh; height: 100dvh; }
+#ttFull.rot { width: 100vh; width: 100dvh; height: 100vw; inset: auto; top: 0; left: 100vw; transform-origin: top left; transform: rotate(90deg); }
+.tt-fbar { display: flex; align-items: center; gap: 10px; font-family: var(--head); padding: 0 2px 4px; }
+.tt-fbar span { flex: 1; font-size: .85rem; color: var(--muted); }
+.tt-fpick:empty { display: none; }
+.tt-fline { margin: 0 0 4px; padding: 3px 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt-fbody { flex: 1; min-height: 0; overflow: auto; }
+#ttFull .tt-grid { --cw: 0px; height: 100%; min-width: 0; grid-template-columns: 40px repeat(9, minmax(0, 1fr)); grid-template-rows: auto repeat(5, minmax(min-content, 1fr)); background: #fff; border-radius: 12px; }
+#ttFull .tt-c { min-height: 0; }
+#ttFull .tt-c .m { font-size: clamp(.62rem, 1.5vmax, .9rem); }
+#ttFull .tt-c .s { font-size: clamp(.56rem, 1.25vmax, .8rem); }
+#ttFull .tt-hol { min-height: 0; }
 /* เวลาเรียน */
 .a-ok { --c: #059669; --bg: #D1FAE5; } .a-late { --c: #B45309; --bg: #FEF3C7; } .a-leave { --c: #2563EB; --bg: #DBEAFE; }
 .a-off { --c: #7C3AED; --bg: #EDE9FE; } .a-abs { --c: #DC2626; --bg: #FEE2E2; } .a-none { --c: #64748B; --bg: #F1F5F9; }
