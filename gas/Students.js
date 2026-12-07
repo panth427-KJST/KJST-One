@@ -78,6 +78,11 @@ function publicStudent_(s) {
 
 /** ครูที่ปรึกษาของห้อง */
 function advisorsOf_(classRoom) {
+  return advisorMap_()[classRoom] || [];
+}
+
+/** ชั้น/ห้อง → ครูที่ปรึกษา (ทุกห้อง · cache 5 นาที) — ใช้เป็นรายชื่อห้องเรียนทั้งโรงเรียนด้วย */
+function advisorMap_() {
   const cache = CacheService.getScriptCache();
   let map = cache.get('advisors');
   if (map) {
@@ -89,7 +94,7 @@ function advisorsOf_(classRoom) {
     v.slice(1).forEach(r => { if (r[0]) map[r[0]] = [r[1], r[2]].filter(String); });
     cache.put('advisors', JSON.stringify(map), CONFIG.CACHE_SECONDS);
   }
-  return map[classRoom] || [];
+  return map;
 }
 
 /* ---------------- ตัวช่วย ---------------- */

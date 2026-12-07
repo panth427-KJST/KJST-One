@@ -8,7 +8,8 @@ import timetable from './timetable.js';
 import attendance from './attendance.js';
 import score from './score.js';
 import shield from './shield.js';
+import exam from './exam.js';
 
-const list = [profile, timetable, attendance, score, shield];
+const list = [profile, timetable, attendance, score, shield, exam];
 
 export const MODULES = Object.fromEntries(list.map(m => [m.id, m]));

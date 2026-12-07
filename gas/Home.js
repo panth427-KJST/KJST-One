@@ -85,7 +85,7 @@ function safeUrl_(u) {
 
 /** เรียกหลังแก้ชีต Home_Content / Settings / Modules ถ้าอยากให้เห็นผลทันที */
 function clearCache() {
-  CacheService.getScriptCache().removeAll(['home', 'settings', 'modules', 'advisors', 'roles', 'ann', 'ann_school', 'staff', 'lunch:' + todayTh_()]);
+  CacheService.getScriptCache().removeAll(['home', 'settings', 'modules', 'advisors', 'roles', 'ann', 'ann_school', 'staff', 'lunch:' + todayTh_(), 'exam:sptr:_', 'exam:meta']);
 }
 
 /**

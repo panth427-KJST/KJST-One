@@ -18,12 +18,14 @@ const PUBLIC_ACTIONS = {
   home: () => homeContent_(),
   loginPassword: (p) => loginPassword_(p),
   loginGoogle: (p) => loginGoogle_(p),
-  resetRequest: (p) => resetRequest_(p)
+  resetRequest: (p) => resetRequest_(p),
+  getExamPublic: (p) => getExamPublic_(p)          // ตารางสอบตามระดับ (Pub_Schedule เท่านั้น)
 };
 
 const PRIVATE_ACTIONS = {
   bootstrap: (s) => bootstrap_(s),
   module: (s, p) => moduleDetail_(s, p),
+  getMyExam: (s) => moduleDetail_(s, { module: 'exam' }),   // การสอบของฉัน (กรองด้วยรหัสจาก Guard)
   changePassword: (s, p) => changePassword_(s, p),
   councilList: (s) => councilList_(s),
   resetList: (s) => councilResetList_(s),

@@ -5,9 +5,9 @@
 
 ## โครงสร้าง
 - `web/` หน้าเว็บ (GitHub Pages) — vanilla JS ES modules ไม่มี build step
-  - `js/app.js` router + หน้าจอ, `js/api.js` เรียก API, `js/ui.js` ตัวช่วย, `js/modules/*.js` 1 ไฟล์ต่อ 1 ระบบ, `js/dashboard.js` หน้าหลักนักเรียน, `js/council.js` จัดการสภานักเรียน (#council), `js/admin.js` หน้าแอดมิน (#admin), `js/lunch.js` เมนูอาหารกลางวัน (#lunch), `js/staffNav.js` แถบเมนูบุคลากร, `js/picker.js` ย่อรูป/ป้ายวัน, `js/annEditor.js` ฟอร์มประกาศที่ใช้ร่วมกัน, `js/resetPanel.js` คำขอรีเซ็ตรหัสผ่าน (สภา + แอดมิน)
+  - `js/app.js` router + หน้าจอ, `js/api.js` เรียก API, `js/ui.js` ตัวช่วย, `js/modules/*.js` 1 ไฟล์ต่อ 1 ระบบ, `js/dashboard.js` หน้าหลักนักเรียน, `js/council.js` จัดการสภานักเรียน (#council), `js/admin.js` หน้าแอดมิน (#admin), `js/lunch.js` เมนูอาหารกลางวัน (#lunch), `js/staffNav.js` แถบเมนูบุคลากร, `js/picker.js` ย่อรูป/ป้ายวัน, `js/annEditor.js` ฟอร์มประกาศที่ใช้ร่วมกัน, `js/resetPanel.js` คำขอรีเซ็ตรหัสผ่าน (สภา + แอดมิน), `js/exam.js` การสอบบนหน้าแรก (ประกาศ + ตารางสอบตามระดับ) + ตัวช่วยใช้ร่วม, `css/exam.css`
 - `gas/` Apps Script Web App (API) — push ด้วย clasp ผ่าน GitHub Actions
-  - `Main.js` router + Guard, `Auth.js`, `Session.js`, `Students.js`, `Modules.js`, `Home.js`, `Council.js` (รูปทักทาย+ประกาศสภานักเรียน, สิทธิ์จากชีต Roles), `Announce.js` (ระบบประกาศใช้ร่วม: council / school), `Admin.js` (บุคลากร: สิทธิ์จาก ADMIN_EMAILS + ชีต Staff, ประกาศจากโรงเรียน), `Lunch.js` (เมนูอาหารกลางวัน role lunch), `Drive.js` (โฟลเดอร์ย่อย + บันทึกรูป), `Reset.js` (คำขอรีเซ็ตรหัสผ่าน: นักเรียนขอ → สภา/แอดมินยืนยันตัวตนต่อหน้าแล้วรีเซ็ต), `Audit.js`, `Setup.js`, `modules/*.js`
+  - `Main.js` router + Guard, `Auth.js`, `Session.js`, `Students.js`, `Modules.js`, `Home.js`, `Council.js` (รูปทักทาย+ประกาศสภานักเรียน, สิทธิ์จากชีต Roles), `Announce.js` (ระบบประกาศใช้ร่วม: council / school), `Admin.js` (บุคลากร: สิทธิ์จาก ADMIN_EMAILS + ชีต Staff, ประกาศจากโรงเรียน), `Lunch.js` (เมนูอาหารกลางวัน role lunch), `Drive.js` (โฟลเดอร์ย่อย + บันทึกรูป), `Reset.js` (คำขอรีเซ็ตรหัสผ่าน: นักเรียนขอ → สภา/แอดมินยืนยันตัวตนต่อหน้าแล้วรีเซ็ต), `Exam.js` (KJST Exam: getExamPublic อ่าน Pub_Schedule เท่านั้น + ตัวช่วยอ่านแถวรายคนด้วย TextFinder; การสอบของฉันอยู่ที่ `modules/Exam.js`), `Audit.js`, `Setup.js`, `modules/*.js`
 
 ## กฎสำคัญ (ห้ามละเมิด)
 1. **PDPA**: ทุก action ที่ไม่ใช่ public ต้องผ่าน Guard ใน `Main.js` โมดูลใช้ `student` ที่ Guard ส่งให้เท่านั้น ห้ามรับรหัสนักเรียนจากหน้าเว็บ
@@ -18,7 +18,8 @@
 6. ห้ามใส่ค่าลับใน repo (repo เป็น public) ค่าลับอยู่ใน Script Properties / GitHub Secrets
 7. **Google Drive**: ไฟล์/โฟลเดอร์ที่ระบบสร้าง ต้องเป็นโฟลเดอร์ย่อยใน `CONFIG.DRIVE_ROOT_ID` เสมอ (ใช้ `driveSubfolder_(ชื่อ)`) ห้ามสร้างที่ My Drive ราก
 8. **บุคลากร** เข้าด้วย Google เท่านั้น: admin จาก `CONFIG.ADMIN_EMAILS` / Script Property `ADMIN_EMAILS`, role อื่นจากชีต Staff (เช่น lunch) session บุคลากรเรียกได้เฉพาะ `STAFF_ACTIONS` (ตรวจ role ด้วย `requireRole_`) และไม่มีข้อมูลนักเรียน
-9. ไฟล์โมดูลฝั่ง GAS ต้องขึ้นต้นด้วย `globalThis.KJST_MODULES = globalThis.KJST_MODULES || {};` (ลำดับโหลดไฟล์ไม่แน่นอน)
+9. **การสอบ (KJST Exam)**: แถว exam ในชีต Modules → sheet_id = `<Schedule-Public>,<Published>` · หน้าแรก (public) ห้ามเปิดไฟล์ Published · การสอบของฉันกรอง Pub_Seats/Pub_Changes ด้วยรหัสจาก Guard (`examStudentRows_`) · ห้ามส่งคอลัมน์ "หมายเหตุ" ของ Pub_Schedule · ไม่อ่าน Pub_Proctors · `exam_test_mode` ในชีต Settings (ไม่มี = TRUE) → แถบเตือน "อยู่ระหว่างทดสอบระบบ" + ลายน้ำ
+10. ไฟล์โมดูลฝั่ง GAS ต้องขึ้นต้นด้วย `globalThis.KJST_MODULES = globalThis.KJST_MODULES || {};` (ลำดับโหลดไฟล์ไม่แน่นอน)
 
 ## สไตล์
 - คอมเมนต์และข้อความภาษาไทย, ไฟล์ละไม่เกิน ~300 บรรทัด
@@ -29,7 +30,7 @@
 
 ## เพิ่มระบบใหม่
 1. `gas/modules/Xxx.js` — `KJST_MODULES.xxx = { summary(s, cfg), detail(s, cfg, params) }`
-2. `web/js/modules/xxx.js` — `{ id, tab?, card(summary), page(data) }` แล้ว import ใน `web/js/modules/index.js`
+2. `web/js/modules/xxx.js` — `{ id, tab?, card(summary), page(data), mount?(root, data) }` แล้ว import ใน `web/js/modules/index.js`
 3. เพิ่ม/เปิด `enabled` ในชีต Modules ของ Portal_DB
 
 ## Workflow

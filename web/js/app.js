@@ -17,6 +17,7 @@ import { viewCouncil } from './council.js';
 import { viewAdmin } from './admin.js';
 import { viewLunch, lunchCard } from './lunch.js';
 import { dashboardHtml, liveBlocks, MODULE_ICON } from './dashboard.js';
+import { examHomeHtml, bindExamHome } from './exam.js';
 
 const state = {
   home: null,        // เนื้อหาหน้า Home
@@ -110,6 +111,7 @@ async function loadHome() {
 
 async function viewHome() {
   setView(loading());
+  const examP = loadExamPublic();   // โหลดพร้อมกัน ไม่รอ
   const h = await loadHome();
   renderChrome('home', !!session.get());
 
@@ -136,6 +138,7 @@ async function viewHome() {
     ${helloBlock('', h.school || '')}
     ${h.maintenance ? alertBox('ระบบปิดปรับปรุงชั่วคราว ดูได้เฉพาะหน้านี้', 'warn') : ''}
     ${live.greet}
+    <div id="exam-slot" style="display:contents"></div>
     ${live.schoolBlock}
     ${live.annBlock}
     ${banner}
@@ -148,6 +151,19 @@ async function viewHome() {
       : `<button class="btn btn-gold" data-go="login">เข้าสู่ระบบ</button>`}
     ${h.privacyUrl ? `<p class="center small"><a href="${esc(h.privacyUrl)}" target="_blank" rel="noopener">ประกาศความเป็นส่วนตัว</a></p>` : ''}
   `);
+  fillExam(await examP);
+}
+
+/** การสอบ (KJST Exam) บนหน้าแรก — โหลดไม่ได้/ไม่มีรอบสอบ = ไม่แสดง */
+function loadExamPublic() {
+  if (state.exam !== undefined) return Promise.resolve(state.exam);
+  return call('getExamPublic').then(p => (state.exam = p || null)).catch(() => null);
+}
+function fillExam(p) {
+  const el = $('#exam-slot');
+  if (!el || !p) return;
+  el.innerHTML = examHomeHtml(p);
+  bindExamHome(el, p);
 }
 
 /* ==================== Login ==================== */
@@ -339,6 +355,7 @@ async function viewModule(id) {
   if (!meta) return go('app');
   const data = await call('module', { module: id });
   setView(`<h2 class="page-title">${icon(MODULE_ICON[id])}${esc(meta.name)}</h2>${ui.page(data)}`);
+  if (ui.mount) ui.mount($('#view'), data);
 }
 
 /* ==================== Events ==================== */

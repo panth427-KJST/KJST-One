@@ -9,7 +9,7 @@ import { MODULES } from './modules/index.js';
 import { lunchCard } from './lunch.js';
 
 // ไอคอนของแต่ละระบบ (ใช้แทนอีโมจิในชีต Modules)
-export const MODULE_ICON = { profile: 'user', attendance: 'check', score: 'chart', shield: 'shield', timetable: 'calendar' };
+export const MODULE_ICON = { profile: 'user', attendance: 'check', score: 'chart', shield: 'shield', timetable: 'calendar', exam: 'exam' };
 
 
 export function dashboardHtml(b, helloBlock) {
