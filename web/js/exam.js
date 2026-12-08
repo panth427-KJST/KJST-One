@@ -7,6 +7,14 @@
 // ============================================================
 import { esc } from './ui.js';
 
+// โหลด css/exam.css เอง — กันเครื่องที่ยังจำ index.html ฉบับเก่า (ไม่มีลิงก์ exam.css) ไว้ในแคช
+(function ensureExamCss() {
+  if (typeof document === 'undefined' || document.querySelector('link[href*="css/exam.css"]')) return;
+  const l = document.createElement('link');
+  l.rel = 'stylesheet'; l.href = 'css/exam.css?v=2';
+  document.head.appendChild(l);
+})();
+
 // สีและสัญลักษณ์ของระดับชั้น (ตรงกับผังที่นั่งของระบบจัดสอบ)
 export const LEVELS = {
   'ม.1': { c: '#2563EB', s: '●' }, 'ม.2': { c: '#059669', s: '▲' }, 'ม.3': { c: '#D97706', s: '■' },
@@ -47,7 +55,7 @@ export function todayYmd() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-const WARN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>';
+const WARN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>';
 /** แถบเตือนช่วงทดสอบระบบ */
 export function testBar(text) {
   return `<div class="ex-test" role="note">${WARN_SVG}<div><b>อยู่ระหว่างทดสอบระบบ</b> ${esc(text)}</div></div>`;
