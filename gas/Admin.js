@@ -4,13 +4,14 @@
  * ============================================================
  *  บุคลากรเข้าด้วย Google @kjst.ac.th เท่านั้น สิทธิ์มาจาก
  *    - CONFIG.ADMIN_EMAILS / Script Property ADMIN_EMAILS → role admin
- *    - ชีต Staff (email, role, display_name, note) เช่น role = lunch (งานโภชนาการ)
+ *    - ชีต Staff (email, role, display_name, note) เช่น role = lunch (งานโภชนาการ),
+ *      council (ครูที่ปรึกษาสภานักเรียน: จัดการ + อนุมัติงานของสภา, รีเซ็ตรหัสผ่าน)
  *  admin ทำได้ทุกอย่างของบุคลากร
  *  session บุคลากรไม่มีข้อมูลนักเรียน เรียกได้เฉพาะ STAFF_ACTIONS ใน Main.js
  * ============================================================
  */
 
-const STAFF_ROLES = { admin: 'ผู้ดูแลระบบ', lunch: 'งานโภชนาการ' };
+const STAFF_ROLES = { admin: 'ผู้ดูแลระบบ', lunch: 'งานโภชนาการ', council: 'ครูที่ปรึกษาสภานักเรียน' };
 
 function adminEmails_() {
   const extra = String(prop_('ADMIN_EMAILS') || '').split(',');

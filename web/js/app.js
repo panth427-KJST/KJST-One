@@ -48,7 +48,8 @@ async function render() {
 
   if (['app', 'council', 'admin', 'lunch'].includes(route) || route.startsWith('m-')) { if (!authed) return go('login'); }
   // บุคลากรไม่มีข้อมูลนักเรียน → หน้าของนักเรียนพาไปหน้าบุคลากร
-  if (staff && (['app', 'council', 'password'].includes(route) || route.startsWith('m-') || (route === 'admin' && !session.can('admin')))) return go(session.staffHome());
+  if (staff && (['app', 'password'].includes(route) || route.startsWith('m-') || (route === 'admin' && !session.can('admin'))
+    || (route === 'council' && !session.can('council')) || (route === 'lunch' && !session.can('lunch')))) return go(session.staffHome());
   if (authed && !staff && (route === 'admin' || route === 'lunch')) return go('app');
   if (authed && state.mustChange && route !== 'password') return go('password');
 

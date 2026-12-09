@@ -21,7 +21,7 @@ export const session = {
   isStaff() { return this.roles().length > 0; },
   can(role) { const r = this.roles(); return r.includes(role) || r.includes('admin'); },
   /** หน้าแรกของบุคลากร */
-  staffHome() { return this.can('admin') ? 'admin' : 'lunch'; },
+  staffHome() { const r = this.roles(); return r.includes('admin') ? 'admin' : r.includes('council') ? 'council' : 'lunch'; },
   clear() { memToken = ''; memRoles = ''; try { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(STAFF_KEY); } catch { /* ไม่เป็นไร */ } }
 };
 let memToken = '', memRoles = '';

@@ -257,3 +257,18 @@ label.check input { width: 20px; height: 20px; accent-color: #DC2626; }
 .rs-who b { font-family: var(--head); font-size: 1.15rem; }
 .rs-who span { color: var(--muted); font-size: .9rem; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
+/* อนุมัติงานสภานักเรียน (ครูที่ปรึกษา) */
+.st-pend { background: #FEF3C7; color: #B45309; }
+.day .st { align-self: flex-start; font-size: .68rem; }
+.rv-info { display: flex; gap: 8px; align-items: flex-start; background: #FEF3C7; color: #78350F; border-radius: 14px; padding: 10px 12px; font-size: .88rem; margin: 6px 0 12px; }
+.rv-info svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+.rv-note { margin: 4px 0; padding: 6px 10px; border-radius: 10px; background: #FEE2E2; color: #991B1B; font-size: .85rem; }
+.review-box { border: 2px solid #F59E0B; margin-bottom: 14px; }
+.review-box.ok { border-color: #A7F3D0; }
+.rv-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.rv-item { display: flex; gap: 10px; padding: 10px 0; border-top: 1px dashed var(--line); }
+.rv-img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; flex: none; background: #F1EADB; }
+.rv-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.rv-act { margin-top: 4px; }
+.mini.ok { background: #059669; color: #fff; border-color: #059669; }
+.rv-reject input { width: 100%; margin: 4px 0; }

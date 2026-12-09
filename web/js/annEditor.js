@@ -9,7 +9,7 @@ import { shrinkImage } from './picker.js';
 let pendingImage = null, removeImage = false;
 
 const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-const STATE = { live: ['กำลังแสดง', 'st-live'], scheduled: ['ตั้งเวลาไว้', 'st-sched'], expired: ['หมดอายุ', 'st-exp'], hidden: ['ถูกซ่อน', 'st-hide'] };
+const STATE = { live: ['กำลังแสดง', 'st-live'], scheduled: ['ตั้งเวลาไว้', 'st-sched'], expired: ['หมดอายุ', 'st-exp'], hidden: ['ถูกซ่อน', 'st-hide'], pending: ['รออนุมัติ', 'st-pend'], rejected: ['ไม่อนุมัติ', 'st-hide'] };
 
 export function timeLabel(t) {
   const m = String(t).match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/);
@@ -31,6 +31,7 @@ export function annListHtml(items, readOnly = false) {
       ${a.image ? `<img class="ann-thumb" src="${esc(a.image)}" alt="" loading="lazy">` : ''}
       <div class="ann-top"><b>${esc(a.title || '(ประกาศรูปภาพ)')}</b><span class="st ${cls}">${label}</span></div>
       ${a.body ? `<div class="small">${esc(a.body)}</div>` : ''}
+      ${a.state === 'rejected' && a.note ? `<div class="rv-note">ครูที่ปรึกษา: ${esc(a.note)}</div>` : ''}
       <div class="muted small">${esc(timeLabel(a.publishAt))} → ${esc(timeLabel(a.expireAt))} ${tags}</div>
       ${readOnly ? '' : `<div class="row2"><button class="mini" data-edit="${esc(a.id)}">แก้ไข</button><button class="mini danger" data-del="${esc(a.id)}">ลบ</button></div>`}
     </div>`;

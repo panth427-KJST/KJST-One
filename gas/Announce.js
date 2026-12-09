@@ -4,7 +4,8 @@
  * ============================================================
  *  council : ประกาศจากสภานักเรียน  (ชีต Announcements)  ผู้โพสต์ = role council
  *  school  : ประกาศจากโรงเรียน     (ชีต SchoolNews)     ผู้โพสต์ = แอดมิน
- *  ทุกประกาศมีเวลาเริ่ม/หมดอายุ 'yyyy-MM-dd HH:mm' (เวลาไทย) และ status = hidden เพื่อซ่อน
+ *  ทุกประกาศมีเวลาเริ่ม/หมดอายุ 'yyyy-MM-dd HH:mm' (เวลาไทย) · แสดงเฉพาะ status active/ว่าง
+ *  (hidden = ซ่อน, pending/rejected = ประกาศสภาที่รอ/ไม่ผ่านการอนุมัติของครูที่ปรึกษา — ดู Council.js)
  *  SchoolNews เพิ่ม audience (ว่าง = ทุกคน หรือ "ม.6" / "ม.4,ม.5/2") และ level (normal | urgent)
  *  ประกาศเป็นข้อความ และ/หรือ รูป (file_id) — รูปเก็บในโฟลเดอร์ย่อย "รูปประกาศ" (ย่อจากเครื่องไม่เกิน 1600 px)
  *  เขียนแถวโดยอ้างชื่อหัวตาราง (ไม่อ้างตำแหน่งคอลัมน์)
@@ -27,7 +28,7 @@ function annActive_(src, student) {
   } else {
     const now = nowTh_();
     list = sheetRows_(S.sheet).rows
-      .filter(r => r.status !== 'hidden' && (r.title || r.file_id) && r.publish_at <= now && now < r.expire_at)
+      .filter(r => isPublished_(r.status) && (r.title || r.file_id) && r.publish_at <= now && now < r.expire_at)
       .sort((a, b) => (b.level === 'urgent') - (a.level === 'urgent') || b.publish_at.localeCompare(a.publish_at))
       .map(r => ({ title: r.title, body: r.body, image: r.file_id ? imageUrl_(r.file_id, ANN_IMG_W) : '', at: r.publish_at, level: r.level || 'normal', audience: r.audience || '' }));
     cache.put(S.cache, JSON.stringify(list), 60); // 1 นาที ให้ขึ้น/ลงตรงเวลา
@@ -54,12 +55,14 @@ function annManageList_(src) {
     .sort((a, b) => b.publish_at.localeCompare(a.publish_at))
     .map(r => ({
       id: r.id, title: r.title, body: r.body, image: r.file_id ? imageUrl_(r.file_id, ANN_IMG_W) : '', publishAt: r.publish_at, expireAt: r.expire_at,
-      audience: r.audience || '', level: r.level || 'normal',
-      state: r.status === 'hidden' ? 'hidden' : now < r.publish_at ? 'scheduled' : now < r.expire_at ? 'live' : 'expired'
+      audience: r.audience || '', level: r.level || 'normal', note: r.review_note || '', by: r.approved_by || '',
+      state: r.status === 'hidden' ? 'hidden' : r.status === 'pending' ? 'pending' : r.status === 'rejected' ? 'rejected'
+        : now < r.publish_at ? 'scheduled' : now < r.expire_at ? 'live' : 'expired'
     }));
 }
 
-function annSave_(src, actor, method, p) {
+/** extra = ฟิลด์เพิ่ม/ทับ เช่น status/approved_by จากระบบอนุมัติของสภานักเรียน */
+function annSave_(src, actor, method, p, extra) {
   const S = ANN_SRC[src];
   const title = cleanText_(p.title, ANN_TITLE_MAX, 'หัวเรื่อง');
   const body = String(p.body || '').trim();
@@ -83,6 +86,7 @@ function annSave_(src, actor, method, p) {
     audience: cleanText_(p.audience, 60, 'กลุ่มผู้รับ'), level: p.level === 'urgent' ? 'urgent' : 'normal',
     created_by: "'" + actor, updated_at: new Date(), status: old ? old.status || 'active' : 'active'
   };
+  if (extra) Object.assign(rec, extra);
   const headers = t.sh.getRange(1, 1, 1, t.sh.getLastColumn()).getDisplayValues()[0];
   if (fileId && headers.indexOf('file_id') < 0) throw new AppError('CONFIG', 'ชีต ' + S.sheet + ' ยังไม่มีคอลัมน์ file_id — รัน setup ใหม่');
   const row = headers.map(h => (h in rec ? rec[h] : (old ? old[h] || '' : '')));

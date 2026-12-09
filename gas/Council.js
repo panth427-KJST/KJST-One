@@ -9,6 +9,13 @@
  *  ตารางรูป: ชีต Greetings 1 วัน = 1 แถว, ตั้งล่วงหน้าได้ไม่เกิน GREET_DAYS_AHEAD วัน
  *            วันที่ไม่มีรูป → แสดงรูปล่าสุดก่อนหน้า
  *  ประกาศ: ชีต Announcements มีเวลาเริ่ม/หมดอายุ (yyyy-MM-dd HH:mm เวลาไทย)
+ *
+ *  ผู้ใช้ 2 แบบ:
+ *    - นักเรียน role council (ชีต Roles) → บันทึกแล้วสถานะ pending ต้องรอครูอนุมัติก่อนแสดง
+ *    - ครูที่ปรึกษาสภานักเรียน (ชีต Staff role council, เข้าด้วย Google) / admin
+ *      → บันทึกแล้วแสดงทันที และอนุมัติ/ไม่อนุมัติงานของนักเรียนได้ (councilReview)
+ *  status: active (แสดง) | pending (รออนุมัติ) | rejected (ไม่อนุมัติ + review_note) | hidden
+ *          แถวเก่าที่ status ว่าง = active
  * ============================================================
  */
 
@@ -46,8 +53,29 @@ function roleInfo_(sid) {
 
 function rolesOf_(sid) { return roleInfo_(sid).roles; }
 
+/** ผู้ใช้หน้าสภานักเรียน → { teacher, canReview, name } */
 function requireCouncil_(session) {
+  if (session.staff) {
+    requireRole_(session, COUNCIL.ROLE);   // ครูที่ปรึกษาสภา (admin ผ่าน)
+    return { teacher: true, canReview: true, name: session.name || 'ครูที่ปรึกษาสภานักเรียน' };
+  }
   if (rolesOf_(session.sid).indexOf(COUNCIL.ROLE) < 0) throw new AppError('FORBIDDEN', 'เฉพาะสภานักเรียนเท่านั้น');
+  return { teacher: false, canReview: false, name: roleInfo_(session.sid).name || 'สภานักเรียน' };
+}
+
+/** แสดงต่อสาธารณะได้หรือไม่ (ว่าง = แถวเก่าก่อนมีระบบอนุมัติ) */
+function isPublished_(status) { return !status || status === 'active'; }
+
+/** เขียนแถวโดยอ้างชื่อหัวตาราง (คอลัมน์ที่ชีตยังไม่มีจะถูกข้าม) */
+function writeByHeader_(t, old, rec) {
+  const headers = t.sh.getRange(1, 1, 1, t.sh.getLastColumn()).getDisplayValues()[0];
+  const row = headers.map(h => (h in rec ? rec[h] : (old ? old[h] || '' : '')));
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    if (old) t.sh.getRange(old._row, 1, 1, row.length).setValues([row]);
+    else t.sh.appendRow(row);
+  } finally { lock.releaseLock(); }
 }
 
 /* ==================== เวลา ==================== */
@@ -99,14 +127,14 @@ function councilGreeting_() {
   const today = todayTh_();
   let best = null;
   sheetRows_('Greetings').rows.forEach(r => {
-    if (r.status === 'hidden' || !r.file_id || !r.date || r.date > today) return;
+    if (!isPublished_(r.status) || !r.file_id || !r.date || r.date > today) return;
     if (!best || r.date > best.date) best = r;
   });
   return best ? { text: best.message, by: best.by, image: imageUrl_(best.file_id), date: best.date } : null;
 }
 
 function greetingSave_(session, p) {
-  requireCouncil_(session);
+  const me = requireCouncil_(session);
   const date = String(p.date || '');
   const today = todayTh_();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today || date > addDays_(today, COUNCIL.GREET_DAYS_AHEAD)) {
@@ -120,16 +148,12 @@ function greetingSave_(session, p) {
   if (p.image) fileId = saveImage_('รูปทักทาย', p.image, 'greeting-' + date, fileId);
   if (!fileId) throw new AppError('BAD', 'กรุณาเลือกรูป');
 
-  const by = roleInfo_(session.sid).name || 'สภานักเรียน';
-  const row = ["'" + date, fileId, message, by, "'" + session.sid, new Date(), 'active'];
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    if (old) t.sh.getRange(old._row, 1, 1, row.length).setValues([row]);
-    else t.sh.appendRow(row);
-  } finally { lock.releaseLock(); }
+  writeByHeader_(t, old, Object.assign({
+    date: "'" + date, file_id: fileId, message: message, by: me.teacher && old && old.by ? old.by : me.name,
+    created_by: "'" + session.sid, updated_at: new Date()
+  }, reviewFields_(me)));
   clearCouncilCache_();
-  audit_(session.sid, old ? 'greeting_update' : 'greeting_add', 'council', session.method, date);
+  audit_(session.sid, old ? 'greeting_update' : 'greeting_add', 'council', session.method, date + (me.canReview ? '' : ' (pending)'));
   return councilList_(session);
 }
 
@@ -153,8 +177,8 @@ function greetingDelete_(session, p) {
 function activeAnnouncements_(student) { return annActive_('council', student); }
 
 function announceSave_(session, p) {
-  requireCouncil_(session);
-  annSave_('council', session.sid, session.method, { id: p.id, title: p.title, body: p.body, publishAt: p.publishAt, expireAt: p.expireAt, image: p.image, removeImage: p.removeImage });
+  const me = requireCouncil_(session);
+  annSave_('council', session.sid, session.method, { id: p.id, title: p.title, body: p.body, publishAt: p.publishAt, expireAt: p.expireAt, image: p.image, removeImage: p.removeImage }, reviewFields_(me));
   return councilList_(session);
 }
 
@@ -164,18 +188,49 @@ function announceDelete_(session, p) {
   return councilList_(session);
 }
 
+/* ==================== อนุมัติ (ครูที่ปรึกษาสภานักเรียน) ==================== */
+
+/** ครูบันทึก = อนุมัติในตัว · นักเรียนบันทึก/แก้ = กลับไปรออนุมัติ */
+function reviewFields_(me) {
+  return me.canReview
+    ? { status: 'active', approved_by: me.name, approved_at: new Date(), review_note: '' }
+    : { status: 'pending', approved_by: '', approved_at: '', review_note: '' };
+}
+
+/** p = { kind: 'greeting' | 'announce', key: วันที่หรือ id, decision: 'approve' | 'reject', note } */
+function councilReview_(session, p) {
+  const me = requireCouncil_(session);
+  if (!me.canReview) throw new AppError('FORBIDDEN', 'เฉพาะครูที่ปรึกษาสภานักเรียน');
+  const approve = p.decision === 'approve';
+  if (!approve && p.decision !== 'reject') throw new AppError('BAD', 'คำสั่งไม่ถูกต้อง');
+  const note = cleanText_(p.note, COUNCIL.MSG_MAX, 'เหตุผล');
+  const greeting = p.kind === 'greeting';
+  const t = sheetRows_(greeting ? 'Greetings' : 'Announcements');
+  const key = String(p.key || '');
+  const old = t.rows.filter(r => (greeting ? r.date : r.id) === key)[0];
+  if (!old) throw new AppError('NOT_FOUND', 'ไม่พบรายการ (อาจถูกลบแล้ว)');
+  writeByHeader_(t, old, { status: approve ? 'active' : 'rejected', approved_by: approve ? me.name : '', approved_at: approve ? new Date() : '', review_note: approve ? '' : note });
+  if (greeting) clearCouncilCache_(); else CacheService.getScriptCache().remove(ANN_SRC.council.cache);
+  audit_(session.sid, (greeting ? 'greeting_' : 'announce_') + (approve ? 'approve' : 'reject'), 'council', session.method, key);
+  return councilList_(session);
+}
+
 /* ==================== หน้าจัดการ ==================== */
 
 function councilList_(session) {
-  requireCouncil_(session);
+  const me = requireCouncil_(session);
   const today = todayTh_();
   const byDate = {};
   sheetRows_('Greetings').rows.forEach(r => { byDate[r.date] = r; });
   const days = [];
   for (let i = 0; i <= COUNCIL.GREET_DAYS_AHEAD; i++) {
     const d = addDays_(today, i), r = byDate[d];
-    days.push({ date: d, image: r && r.file_id ? imageUrl_(r.file_id) : '', message: r ? r.message : '', hidden: r ? r.status === 'hidden' : false });
+    days.push({
+      date: d, image: r && r.file_id ? imageUrl_(r.file_id) : '', message: r ? r.message : '', by: r ? r.by : '',
+      hidden: r ? r.status === 'hidden' : false, status: r ? (isPublished_(r.status) ? 'active' : r.status) : '', note: r ? r.review_note || '' : ''
+    });
   }
   const ann = annManageList_('council');
-  return { today: today, current: councilGreeting_(), days: days, announcements: ann, limits: COUNCIL };
+  const pending = days.filter(d => d.status === 'pending').length + ann.filter(a => a.state === 'pending').length;
+  return { today: today, me: me, pending: pending, current: councilGreeting_(), days: days, announcements: ann, limits: COUNCIL };
 }

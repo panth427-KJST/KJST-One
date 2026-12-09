@@ -92,6 +92,6 @@ function resetMark_(t, req, status, actor) {
 function councilResetList_(s) { requireCouncil_(s); return resetList_(); }
 function councilResetDo_(s, p) { requireCouncil_(s); resetDo_(s.sid, s.method, p.id); return resetList_(); }
 function councilResetReject_(s, p) { requireCouncil_(s); resetReject_(s.sid, s.method, p.id); return resetList_(); }
-function staffResetList_(s) { requireRole_(s, 'admin'); return resetList_(); }
-function staffResetDo_(s, p) { requireRole_(s, 'admin'); resetDo_(s.sid, 'google', p.id); return resetList_(); }
-function staffResetReject_(s, p) { requireRole_(s, 'admin'); resetReject_(s.sid, 'google', p.id); return resetList_(); }
+function staffResetList_(s) { requireRole_(s, 'council'); return resetList_(); }
+function staffResetDo_(s, p) { requireRole_(s, 'council'); resetDo_(s.sid, 'google', p.id); return resetList_(); }
+function staffResetReject_(s, p) { requireRole_(s, 'council'); resetReject_(s.sid, 'google', p.id); return resetList_(); }
