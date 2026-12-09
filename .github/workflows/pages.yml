@@ -17,11 +17,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  # แยก build กับ deploy เป็น 2 job (แบบมาตรฐานของ GitHub) — เดิมอยู่ job เดียวแล้ว deploy หา artifact ไม่เจอบ่อย
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v6
@@ -30,5 +28,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
