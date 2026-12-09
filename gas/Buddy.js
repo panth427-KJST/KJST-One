@@ -106,7 +106,7 @@ function buddyDir_() {
 }
 
 function buddyClearCache_() {
-  CacheService.getScriptCache().removeAll(['buddy:pairs', 'buddy:dir', 'buddy:hints']);
+  CacheService.getScriptCache().removeAll(['buddy:pairs', 'buddy:dir', 'buddy:hints', 'buddy:pub']);
 }
 
 function buddyHints_() {

@@ -19,7 +19,7 @@ import { viewAdmin } from './admin.js';
 import { viewLunch, lunchCard } from './lunch.js';
 import { dashboardHtml, liveBlocks, MODULE_ICON } from './dashboard.js';
 import { examHomeHtml, bindExamHome } from './exam.js';
-import { viewBuddy } from './buddy.js';
+import { viewBuddy, buddyHomeHtml } from './buddy.js';
 import { viewBuddyAdmin } from './buddyAdmin.js';
 
 const state = {
@@ -144,6 +144,7 @@ async function viewHome() {
     ${helloBlock('', h.school || '')}
     ${h.maintenance ? alertBox('ระบบปิดปรับปรุงชั่วคราว ดูได้เฉพาะหน้านี้', 'warn') : ''}
     ${live.greet}
+    ${buddyHomeHtml(h.buddy, !!session.get() && !session.isStaff())}
     <div id="exam-slot" style="display:contents"></div>
     ${live.schoolBlock}
     ${live.annBlock}

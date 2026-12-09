@@ -53,6 +53,22 @@ function buddyRank_(session, p) {
   };
 }
 
+/** หน้าแรกสาธารณะ (ไม่ล็อกอิน): สถานะกิจกรรม + 3 อันดับแรกด้วยฉายาเท่านั้น (ไม่มีข้อมูลน้อง ไม่มีรหัส) */
+function buddyPublic_() {
+  const now = buddyNow_();
+  if (now.state === 'off') return null;
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('buddy:pub');
+  if (hit) return JSON.parse(hit);
+  const out = { state: now.state, round: now.round, range: now.range || null, pairs: buddyPairs_().length, hints: 0, top: [] };
+  if (now.last) {
+    out.hints = buddyHints_().filter(h => h.round === now.last && !h.hidden).length;
+    out.top = rankList_(buddyRankData_(now.last)).slice(0, 3).map(r => ({ rank: r.rank, alias: r.alias, total: r.total }));
+  }
+  cache.put('buddy:pub', JSON.stringify(out), 120);
+  return out;
+}
+
 /* ==================== แจ้งคำใบ้ไม่เหมาะสม ==================== */
 
 function buddyReport_(session, p) {

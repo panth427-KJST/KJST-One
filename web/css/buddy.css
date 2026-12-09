@@ -85,3 +85,17 @@
 .bd-admin .scroll { max-height: 420px; overflow: auto; }
 .bd-admin .err { color: #B42318; }
 .t-buddy { background: #FFE0D9; color: #7A1E1E; }
+.bd-artwrap { display: flex; justify-content: center; margin: 6px 0 8px; background: #8DB4F7; border: 3px solid var(--ink8); border-radius: 10px; padding: 6px 0 0; }
+.bd-art { max-width: 100%; height: auto; }
+/* ภาพเคลื่อนไหวบนแบนเนอร์: หัวใจลอยขึ้น พี่ยื่นของขวัญ น้องกระโดดดีใจ */
+.bd-artwrap { position: relative; }
+.bd-art .fly { transform-box: fill-box; transform-origin: center; animation: bdFly 2.6s ease-in-out infinite; }
+.bd-art .giver { transform-box: fill-box; transform-origin: 30% 100%; animation: bdGive 1.8s ease-in-out infinite; }
+.bd-art .hopper { transform-box: fill-box; transform-origin: 50% 100%; animation: bdHop 1.2s ease-in-out infinite; }
+@keyframes bdFly { 0% { transform: translateY(14px) scale(.6); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-16px) scale(1.1); opacity: 0; } }
+@keyframes bdGive { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(4deg) translateX(3px); } }
+@keyframes bdHop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-7px); } 60% { transform: translateY(0) scaleY(.97); } }
+@media (prefers-reduced-motion: reduce) { .bd-art .fly, .bd-art .giver, .bd-art .hopper { animation: none; } }
+.bd-music { position: absolute; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px;
+  border: 2px solid var(--ink8); border-radius: 999px; background: #fff; color: var(--ink8); font: 500 .78rem Mitr, sans-serif; cursor: pointer; }
+.bd-music[aria-pressed="true"] { background: var(--yel); }

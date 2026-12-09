@@ -101,6 +101,119 @@ function timeLeft(endYmd) {
   return d ? `${d} วัน ${h} ชม.` : `${h} ชม.`;
 }
 
+
+/* ==================== เพลง 8-bit (แต่งเอง เล่นด้วย Web Audio ไม่ใช้ไฟล์เสียง) ==================== */
+const NOTE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
+// ทำนองหลัก (โน้ต, จังหวะเป็นหน่วยเขบ็ต 1 ชั้น) — 0 = พัก
+const MEL = [['E5',1],['G5',1],['C6',2],['B5',1],['G5',1],['A5',2],['F5',1],['A5',1],['G5',2],['E5',1],['C5',1],['D5',2],
+  ['E5',1],['G5',1],['C6',2],['D6',1],['C6',1],['A5',2],['G5',1],['E5',1],['F5',1],['D5',1],['C5',3],[0,1]];
+const BASS = ['C3','C3','A2','A2','F2','F2','G2','G2','C3','C3','A2','A2','F2','G2','C3','C3'];
+const FREQ = n => { const m = /^([A-G])(\d)$/.exec(n); const i = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }[m[1]]; return 440 * Math.pow(2, (i + (m[2] - 4) * 12) / 12); };
+const music = { ctx: null, timer: null, on: false };
+
+function blip(ctx, f, t, dur, type, vol) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.95);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur);
+}
+function playLoop() {
+  const ctx = music.ctx, step = 0.16;
+  let t = ctx.currentTime + 0.05, beats = 0;
+  MEL.forEach(([n, d]) => { if (n) blip(ctx, FREQ(n), t, d * step, 'square', 0.05); t += d * step; beats += d; });
+  let tb = ctx.currentTime + 0.05;
+  BASS.forEach(n => { blip(ctx, FREQ(n), tb, step * 2, 'triangle', 0.08); tb += step * 2; });
+  music.timer = setTimeout(() => { if (music.on) playLoop(); }, beats * step * 1000);
+}
+export function stopBuddyMusic() {
+  music.on = false; clearTimeout(music.timer);
+  if (music.ctx) { try { music.ctx.close(); } catch { /* ปิดแล้ว */ } music.ctx = null; }
+  document.querySelectorAll('[data-bdmusic]').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.querySelector('span').textContent = 'เปิดเพลง'; });
+}
+function startBuddyMusic(btn) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  music.ctx = new AC(); music.on = true; playLoop();
+  btn.setAttribute('aria-pressed', 'true'); btn.querySelector('span').textContent = 'ปิดเพลง';
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-bdmusic]');
+    if (!b) return;
+    if (music.on) stopBuddyMusic(); else startBuddyMusic(b);
+  });
+  window.addEventListener('hashchange', stopBuddyMusic);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopBuddyMusic(); });
+}
+
+/* ==================== แบนเนอร์บนหน้าแรก ==================== */
+
+/** ภาพประกอบ: พี่รหัสยื่นของขวัญ น้องรหัสส่งหัวใจ (วาดเอง SVG ใส่ขนาดไว้เสมอ) */
+export function buddyArt(w = 300) {
+  const h = Math.round(w * 0.56);
+  let k = 0;
+  const H = (x, y, s, c = '#FF5A7A') => `<g class="fly" style="animation-delay:${(k++ * 0.45).toFixed(2)}s"><path transform="translate(${x} ${y}) scale(${s})" d="M0 6C-3-1-12 0-12 7c0 6 12 12 12 12s12-6 12-12C12 0 3-1 0 6z" fill="${c}" stroke="#111" stroke-width="${2 / s}"/></g>`;
+  return `<svg class="bd-art" width="${w}" height="${h}" viewBox="0 0 300 168" role="img" aria-label="พี่รหัสยื่นของขวัญให้น้องรหัส น้องรหัสส่งหัวใจกลับ">
+    <ellipse cx="150" cy="156" rx="132" ry="10" fill="#000" opacity=".18"/>
+    <g class="giver">
+      <path d="M66 156v-26h12v26M86 156v-26h12v26" fill="#1E3A8A" stroke="#111" stroke-width="3"/>
+      <rect x="62" y="118" width="40" height="22" rx="4" fill="#1E3A8A" stroke="#111" stroke-width="3"/>
+      <path d="M60 80q22-8 44 0l4 42H56z" fill="#fff" stroke="#111" stroke-width="3"/>
+      <path d="M76 82l6 10 6-10" fill="#D93A2E" stroke="#111" stroke-width="2"/>
+      <circle cx="82" cy="52" r="24" fill="#FFD9B8" stroke="#111" stroke-width="3"/>
+      <path d="M58 50q2-28 26-26q22 2 22 24q-10-10-24-8q-10 1-24 10z" fill="#2B2B2B" stroke="#111" stroke-width="3"/>
+      <circle cx="74" cy="56" r="3" fill="#111"/><circle cx="91" cy="56" r="3" fill="#111"/>
+      <path d="M76 65q6 6 12 0" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="68" cy="63" r="4" fill="#FF9BAA"/><circle cx="97" cy="63" r="4" fill="#FF9BAA"/>
+      <path d="M102 92q16 6 28 2" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+      <path d="M102 92q16 6 28 2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <rect x="122" y="78" width="30" height="26" rx="3" fill="#F8C030" stroke="#111" stroke-width="3"/>
+      <rect x="133" y="78" width="8" height="26" fill="#D93A2E" stroke="#111" stroke-width="2"/>
+      <path d="M137 78q-12-14-14-2q2 6 14 2q12 4 14-2q-2-12-14 2z" fill="#D93A2E" stroke="#111" stroke-width="2.5"/>
+    </g>
+    <g class="hopper">
+      <path d="M204 156v-20h11v20M222 156v-20h11v20" fill="#FFD9B8" stroke="#111" stroke-width="3"/>
+      <path d="M198 116h40l8 24h-56z" fill="#1E3A8A" stroke="#111" stroke-width="3"/>
+      <path d="M200 92q18-6 36 0l3 26h-42z" fill="#fff" stroke="#111" stroke-width="3"/>
+      <path d="M212 94l6 8 6-8" fill="#2563EB" stroke="#111" stroke-width="2"/>
+      <circle cx="194" cy="58" r="9" fill="#5A3A22" stroke="#111" stroke-width="3"/>
+      <circle cx="242" cy="58" r="9" fill="#5A3A22" stroke="#111" stroke-width="3"/>
+      <circle cx="218" cy="66" r="22" fill="#FFD9B8" stroke="#111" stroke-width="3"/>
+      <path d="M196 64q0-24 22-24q22 0 22 24q-8-12-22-12q-14 0-22 12z" fill="#5A3A22" stroke="#111" stroke-width="3"/>
+      <path d="M206 68q3-4 6 0M224 68q3-4 6 0" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="218" cy="78" rx="5" ry="4" fill="#C2185B" stroke="#111" stroke-width="2"/>
+      <circle cx="204" cy="75" r="4" fill="#FF9BAA"/><circle cx="232" cy="75" r="4" fill="#FF9BAA"/>
+      <path d="M200 100q-14-10-18-24M236 100q12-10 14-26" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+      <path d="M200 100q-14-10-18-24M236 100q12-10 14-26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    ${H(176, 34, 1.1)}${H(150, 18, .8, '#FF8FA8')}${H(196, 10, .9)}${H(124, 40, .65, '#FF8FA8')}${H(262, 30, .7)}
+    <path d="M40 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM272 96l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD54A" stroke="#111" stroke-width="1.5"/>
+  </svg>`;
+}
+
+
+/** p = home.buddy · loggedIn: นักเรียนที่ล็อกอินแล้วไปกระดานได้ทันที */
+export function buddyHomeHtml(p, loggedIn) {
+  if (!p) return '';
+  const r = p.range;
+  const line = p.state === 'soon' ? `เริ่มวันศุกร์ที่ ${dShort(r && r.start)} · พี่รหัสเข้าสู่ระบบตั้งฉายารอได้เลย`
+    : p.state === 'ended' ? 'จบกิจกรรมแล้ว ขอบคุณทุกสายรหัส'
+    : `รอบที่ ${p.round} · ${rangeTh(r)} · คำใบ้รอบนี้ ${p.hints} รายการ`;
+  const top = (p.top || []).length ? `<div class="bd-stats">${p.top.map(t => `<div><small>อันดับ ${t.rank}</small><b>${esc(t.alias)}</b><small>${t.total} ดวง</small></div>`).join('')}</div>` : '';
+  return `<div class="bd" style="padding:0">
+    <section class="bd-banner" style="margin:0">
+      <span class="tagp">${p.state === 'open' ? 'NOW PLAYING' : 'COMING SOON'}</span>
+      <h2>P'RAHAD<br>WORLD</h2>
+      <div class="bd-q" aria-hidden="true">?</div>
+      <div class="bd-artwrap">${buddyArt(300)}<button type="button" class="bd-music" data-bdmusic aria-pressed="false">${NOTE_ICON}<span>เปิดเพลง</span></button></div>
+      <div class="t">พี่รหัส-น้องรหัส · ${esc(String(p.pairs))} สายรหัส</div>
+      <div class="d">${esc(line)}</div>
+      ${top}
+      <button class="bd-btn ghost" data-go="${loggedIn ? 'buddy' : 'login'}" style="margin-top:12px">${loggedIn ? 'ไปที่กระดานคำใบ้' : 'เข้าสู่ระบบเพื่อดูคำใบ้และให้หัวใจ'}</button>
+    </section>
+  </div>`;
+}
+
 /* ==================== กระดานคำใบ้ ==================== */
 
 function boardHtml() {

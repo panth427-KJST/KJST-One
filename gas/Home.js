@@ -99,5 +99,6 @@ function withLive_(out) {
   out.schoolNews = safe('school news', () => annActive_('school', null), []);
   out.announcements = safe('announce', () => activeAnnouncements_(null), []);
   out.lunch = safe('lunch', () => lunchToday_(), null);
+  out.buddy = safe('buddy', () => buddyPublic_(), null);
   return out;
 }
