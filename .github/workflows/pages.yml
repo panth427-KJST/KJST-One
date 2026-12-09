@@ -4,7 +4,7 @@ name: Deploy web to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/pages.yml']
+    paths: ['web/**', 'tools/stamp-version.mjs', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v6
+      # ใส่เลขเวอร์ชัน (commit) ให้ JS/CSS กันมือถือใช้ไฟล์เก่าจากแคชปนไฟล์ใหม่
+      - run: node tools/stamp-version.mjs "${GITHUB_SHA::7}"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web

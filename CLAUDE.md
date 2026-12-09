@@ -36,5 +36,6 @@
 3. เพิ่ม/เปิด `enabled` ในชีต Modules ของ Portal_DB
 
 ## Workflow
+- เลขเวอร์ชันไฟล์: `tools/stamp-version.mjs` (รันใน pages.yml) ใส่ `?v=<commit>` ให้ CSS/`app.js` + import map ทุกไฟล์ใน `web/js/` ตอน deploy → ห้ามลบ `<!-- IMPORTMAP -->` ใน index.html · เพิ่มไฟล์ JS ใหม่ไม่ต้องแก้อะไร
 แก้โค้ด → สรุปให้อาจารย์ → **รออาจารย์ยืนยัน** → commit + push main → Actions deploy อัตโนมัติ
 (web: Pages / gas: clasp push + update-deployment URL เดิม)
