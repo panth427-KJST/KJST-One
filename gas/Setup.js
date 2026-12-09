@@ -22,13 +22,17 @@ const PORTAL_TABS = {
   SchoolNews: ['id', 'title', 'body', 'publish_at', 'expire_at', 'audience', 'level', 'created_by', 'updated_at', 'status', 'file_id'],
   Staff: ['email', 'role', 'display_name', 'note'],
   ResetRequests: ['id', 'student_id', 'requested_at', 'status', 'handled_by', 'handled_at'],
-  Lunch: ['date', 'file_id', 'items', 'note', 'ai_image', 'created_by', 'updated_at', 'status']
+  Lunch: ['date', 'file_id', 'items', 'note', 'ai_image', 'created_by', 'updated_at', 'status'],
+  BuddyPairs: ['mentor_id', 'mentee_id', 'mentor_alias', 'mentee_nick', 'status', 'created_by', 'updated_at'],
+  BuddyHints: ['id', 'round', 'mentor_id', 'mentee_id', 'text', 'created_at', 'status', 'reports', 'reported_by', 'hidden_by', 'hidden_at'],
+  BuddyHearts: ['round', 'mentee_id', 'mentor_id', 'care', 'talk', 'hint', 'total', 'created_at']
 };
 
 // คอลัมน์ที่ต้องเป็นข้อความ (กัน Sheets แปลงรหัส/วันที่เอง)
 const TEXT_COLUMNS = {
   Credentials: ['A:A'], AuditLog: ['B:B'], EditRequests: ['C:C'],
-  Roles: ['A:A'], Greetings: ['A:A', 'E:E'], Announcements: ['A:A', 'D:F'], SchoolNews: ['A:A', 'D:F'], Lunch: ['A:A', 'F:F'], ResetRequests: ['A:C', 'E:F']
+  Roles: ['A:A'], Greetings: ['A:A', 'E:E'], Announcements: ['A:A', 'D:F'], SchoolNews: ['A:A', 'D:F'], Lunch: ['A:A', 'F:F'], ResetRequests: ['A:C', 'E:F'],
+  BuddyPairs: ['A:B'], BuddyHints: ['A:A', 'C:D', 'F:F', 'I:I'], BuddyHearts: ['B:C', 'H:H']
 };
 
 const DEFAULT_SETTINGS = [
@@ -43,7 +47,12 @@ const DEFAULT_SETTINGS = [
   ['profile_fields', 'เลขประจำตัวนักเรียน,คำนำหน้า,ชื่อ,นามสกุล,ชั้น/ห้อง,เลขที่,อีเมลนักเรียน', 'ฟิลด์จากทะเบียนนักเรียนที่แสดงในหน้า ข้อมูลของฉัน (คั่นด้วย ,)'],
   ['privacy_url', '', 'ลิงก์ประกาศความเป็นส่วนตัว (Privacy Notice)'],
   ['contact', 'กลุ่มบริหารงานวิชาการ', 'ช่องทางติดต่อเมื่อลืมรหัสผ่าน'],
-  ['exam_test_mode', 'TRUE', 'TRUE = ส่วนการสอบแสดงแถบเตือน "อยู่ระหว่างทดสอบระบบ" + ลายน้ำ · FALSE = ใช้จริง']
+  ['exam_test_mode', 'TRUE', 'TRUE = ส่วนการสอบแสดงแถบเตือน "อยู่ระหว่างทดสอบระบบ" + ลายน้ำ · FALSE = ใช้จริง'],
+  ['buddy_enabled', 'TRUE', 'พี่รหัส-น้องรหัส: TRUE = เปิดกิจกรรม'],
+  ['buddy_start', '2026-12-11', 'พี่รหัส-น้องรหัส: วันเริ่ม (ค.ศ.)'],
+  ['buddy_first_end', '2026-12-20', 'พี่รหัส-น้องรหัส: วันสิ้นสุดรอบที่ 1 (จากนั้นรอบละ 1 สัปดาห์ จ.–อา.)'],
+  ['buddy_end', '', 'พี่รหัส-น้องรหัส: วันสิ้นสุดกิจกรรม (ว่าง = ไม่กำหนด)'],
+  ['buddy_reveal', 'FALSE', 'พี่รหัส-น้องรหัส: TRUE = เฉลยสายรหัส (น้องเห็นชื่อจริงพี่)']
 ];
 
 const DEFAULT_HOME = [

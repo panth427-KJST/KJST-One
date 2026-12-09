@@ -35,6 +35,17 @@ const PRIVATE_ACTIONS = {
   greetingDelete: (s, p) => greetingDelete_(s, p),
   announceSave: (s, p) => announceSave_(s, p),
   announceDelete: (s, p) => announceDelete_(s, p),
+  // พี่รหัส-น้องรหัส (Buddy.js / BuddyAdmin.js) — ใช้รหัสจาก Guard เท่านั้น
+  buddyMe: (s) => buddyMe_(s),
+  buddyBoard: (s, p) => buddyBoard_(s, p),
+  buddyRank: (s, p) => buddyRank_(s, p),
+  buddySetAlias: (s, p) => buddySetAlias_(s, p),
+  buddySetNick: (s, p) => buddySetNick_(s, p),
+  buddySendHint: (s, p) => buddySendHint_(s, p),
+  buddyRate: (s, p) => buddyRate_(s, p),
+  buddyReport: (s, p) => buddyReport_(s, p),
+  buddyAdmin: (s) => buddyAdmin_(s),                    // นักเรียนสภา: ดู/ซ่อนคำใบ้ที่ถูกแจ้ง
+  buddyModerate: (s, p) => buddyModerate_(s, p),
   logout: (s) => { destroySession_(s.token); audit_(s.sid, 'logout', '', s.method, 'ok'); return { ok: true }; }
 };
 
@@ -55,6 +66,13 @@ const STAFF_ACTIONS = {
   resetReject: (s, p) => staffResetReject_(s, p),
   lunchSave: (s, p) => lunchSave_(s, p),
   lunchDelete: (s, p) => lunchDelete_(s, p),
+  buddyAdmin: (s) => buddyAdmin_(s),                    // ครูที่ปรึกษาสภา / admin: จัดการพี่รหัส-น้องรหัส
+  buddyModerate: (s, p) => buddyModerate_(s, p),
+  buddyImport: (s, p) => buddyImport_(s, p),
+  buddyPairRemove: (s, p) => buddyPairRemove_(s, p),
+  buddySettingsSave: (s, p) => buddySettingsSave_(s, p),
+  buddyBoard: (s, p) => buddyBoard_(s, p),
+  buddyRank: (s, p) => buddyRank_(s, p),
   logout: PRIVATE_ACTIONS.logout
 };
 

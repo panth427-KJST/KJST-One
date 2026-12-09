@@ -79,10 +79,12 @@ function bootstrap_(session) {
   try { announcements = activeAnnouncements_(s); } catch (e) { console.error('announce: ' + e.message); }
   try { lunch = lunchToday_(); } catch (e) { console.error('lunch: ' + e.message); }
   try { school = annActive_('school', s); } catch (e) { console.error('school news: ' + e.message); }
+  let buddy = null;
+  try { buddy = buddyTile_(s.id); } catch (e) { console.error('buddy: ' + e.message); }
   audit_(s.id, 'bootstrap', '', session.method, 'ok');
   return {
     student: publicStudent_(s), roles: rolesOf_(s.id), modules: cards, upcoming: upcoming,
-    greeting: greeting, announcements: announcements, schoolNews: school, lunch: lunch, term: settings_().term || ''
+    greeting: greeting, announcements: announcements, schoolNews: school, lunch: lunch, buddy: buddy, term: settings_().term || ''
   };
 }
 

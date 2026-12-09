@@ -22,6 +22,10 @@ export function dashboardHtml(b, helloBlock) {
   const councilBtn = (b.roles || []).includes('council')
     ? `<button class="tile t-council" data-go="council"><span class="ico">${icon('megaphone')}</span><div class="big">รูปทักทาย<br>& ประกาศ</div><div class="n">จัดการสภานักเรียน</div></button>` : '';
 
+  // พี่รหัส-น้องรหัส (ระหว่างเปิดกิจกรรม แสดงให้ทุกคน — ดูกระดานคำใบ้ได้)
+  const bd = b.buddy;
+  const buddyBtn = bd ? `<button class="tile t-buddy" data-go="buddy"><span class="ico">${icon('heart')}</span><div class="big">พี่รหัส<br>น้องรหัส</div><div class="n">${bd.state === 'soon' ? 'เร็ว ๆ นี้' : bd.state === 'ended' ? 'จบกิจกรรมแล้ว' : 'รอบที่ ' + esc(bd.round)}${bd.mentor || bd.mentee ? ' · ' + (bd.mentor && bd.mentee ? 'พี่+น้อง' : bd.mentor ? 'คุณเป็นพี่' : 'คุณเป็นน้อง') : ''}</div></button>` : '';
+
   const cards = b.modules.map(m => {
     const ui = MODULES[m.id];
     const body = m.error ? `<div class="s">${esc(m.error)}</div>` : (ui ? ui.card(m.summary) : '');
@@ -38,7 +42,7 @@ export function dashboardHtml(b, helloBlock) {
     ${annBlock}
     ${lunchCard(b.lunch)}
     <div class="section-head"><span class="head">ของฉันวันนี้</span>${b.term ? `<span class="muted small">ภาคเรียน ${esc(b.term)}</span>` : ''}</div>
-    <div class="tiles">${cards}${councilBtn}${soon}</div>
+    <div class="tiles">${buddyBtn}${cards}${councilBtn}${soon}</div>
   `;
 }
 

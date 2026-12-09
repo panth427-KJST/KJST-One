@@ -73,6 +73,7 @@ const P = {
   food: '<path d="M3 13h18a9 9 0 0 1-18 0z"/><path d="M8 9c0-2 2-2 2-4M12 9c0-2 2-2 2-4M16 9c0-2 2-2 2-4"/>',
   school: '<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5"/><path d="M12 5V2l3 1.5L12 5"/>',
   exam: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
+  heart: '<path d="M12 20s-7-4.4-9-8.6A5 5 0 0 1 12 6a5 5 0 0 1 9 5.4C19 15.6 12 20 12 20z"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>'
 };
 export function icon(name) {

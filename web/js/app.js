@@ -8,6 +8,7 @@
 //    #app       Dashboard (ต้องเข้าสู่ระบบ)
 //    #m-<id>    หน้ารายละเอียดโมดูล เช่น #m-profile
 //    #council   จัดการสภานักเรียน
+//    #buddy     พี่รหัส-น้องรหัส (นักเรียน) · #buddyadmin จัดการพี่รหัส-น้องรหัส (ครูที่ปรึกษาสภา / admin / นักเรียนสภา)
 //    #admin     แอดมิน: ประกาศจากโรงเรียน · #lunch งานโภชนาการ: เมนูอาหารกลางวัน (บุคลากร)
 // ============================================================
 import { call, session, ApiError } from './api.js';
@@ -18,6 +19,8 @@ import { viewAdmin } from './admin.js';
 import { viewLunch, lunchCard } from './lunch.js';
 import { dashboardHtml, liveBlocks, MODULE_ICON } from './dashboard.js';
 import { examHomeHtml, bindExamHome } from './exam.js';
+import { viewBuddy } from './buddy.js';
+import { viewBuddyAdmin } from './buddyAdmin.js';
 
 const state = {
   home: null,        // เนื้อหาหน้า Home
@@ -34,7 +37,9 @@ const routes = {
   app: viewDashboard,
   council: viewCouncil,  // เฉพาะสภานักเรียน (server ตรวจสิทธิ์)
   admin: viewAdmin,      // บุคลากร role admin (server ตรวจสิทธิ์)
-  lunch: viewLunch       // บุคลากร role lunch
+  lunch: viewLunch,      // บุคลากร role lunch
+  buddy: viewBuddy,      // พี่รหัส-น้องรหัส (นักเรียน)
+  buddyadmin: viewBuddyAdmin
 };
 
 function go(route) {
@@ -46,10 +51,10 @@ async function render() {
   const route = location.hash.replace('#', '') || (authed ? (staff ? session.staffHome() : 'app') : 'home');
   renderChrome(route, authed);
 
-  if (['app', 'council', 'admin', 'lunch'].includes(route) || route.startsWith('m-')) { if (!authed) return go('login'); }
+  if (['app', 'council', 'admin', 'lunch', 'buddy', 'buddyadmin'].includes(route) || route.startsWith('m-')) { if (!authed) return go('login'); }
   // บุคลากรไม่มีข้อมูลนักเรียน → หน้าของนักเรียนพาไปหน้าบุคลากร
-  if (staff && (['app', 'password'].includes(route) || route.startsWith('m-') || (route === 'admin' && !session.can('admin'))
-    || (route === 'council' && !session.can('council')) || (route === 'lunch' && !session.can('lunch')))) return go(session.staffHome());
+  if (staff && (['app', 'password', 'buddy'].includes(route) || route.startsWith('m-') || (route === 'admin' && !session.can('admin'))
+    || ((route === 'council' || route === 'buddyadmin') && !session.can('council')) || (route === 'lunch' && !session.can('lunch')))) return go(session.staffHome());
   if (authed && !staff && (route === 'admin' || route === 'lunch')) return go('app');
   if (authed && state.mustChange && route !== 'password') return go('password');
 
