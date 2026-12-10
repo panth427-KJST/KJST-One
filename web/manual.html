@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือการใช้งาน KJST One</title>
+<meta name="description" content="คู่มือลงชื่อเข้าใช้และใช้งานเมนูต่าง ๆ ในระบบ KJST One โรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#1E3A8A; --blue:#2563EB; --gold:#D4A017; --cream:#FBF7EE; --ink:#1f2937; --muted:#6b7280; --line:#e7dfcc; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--cream); color:var(--ink); font:16px/1.65 'Sarabun',sans-serif; }
+  header { background:linear-gradient(135deg,var(--blue),var(--navy)); color:#fff; padding:22px 18px 26px; }
+  header .row { display:flex; gap:12px; align-items:center; max-width:720px; margin:auto; }
+  header img { width:52px; height:52px; }
+  header h1 { margin:0; font:600 24px/1.2 'Mitr',sans-serif; }
+  header p { margin:2px 0 0; opacity:.9; font-size:14px; }
+  main { max-width:720px; margin:-12px auto 0; padding:0 14px 40px; }
+  nav.toc { background:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 2px 10px rgba(30,58,138,.08); display:flex; flex-wrap:wrap; gap:8px; }
+  nav.toc a { font:500 14px 'Mitr',sans-serif; color:var(--navy); text-decoration:none; background:#eef2ff; padding:6px 12px; border-radius:999px; }
+  section { background:#fff; border-radius:14px; padding:16px 18px; margin-top:14px; box-shadow:0 2px 10px rgba(30,58,138,.06); }
+  h2 { font:600 20px/1.3 'Mitr',sans-serif; color:var(--navy); margin:0 0 8px; }
+  h3 { font:500 17px/1.3 'Mitr',sans-serif; margin:14px 0 4px; }
+  ol, ul { padding-left:22px; margin:6px 0; }
+  li { margin:3px 0; }
+  .btn { display:block; text-align:center; background:var(--gold); color:#1f1a0a; font:600 18px 'Mitr',sans-serif; padding:14px; border-radius:12px; text-decoration:none; margin-top:14px; }
+  .tip { background:#fff7e0; border-left:4px solid var(--gold); padding:10px 12px; border-radius:8px; margin:10px 0; font-size:15px; }
+  .warn { background:#fdecec; border-left:4px solid #dc2626; }
+  .menu { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; align-items:start; }
+  .menu b { font:500 15px 'Mitr',sans-serif; color:var(--navy); white-space:nowrap; }
+  code { background:#eef2ff; padding:1px 6px; border-radius:6px; font-family:inherit; font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:22px; }
+</style>
+</head>
+<body>
+<header><div class="row">
+  <img src="img/logo.svg" alt="" width="52" height="52">
+  <div><h1>คู่มือการใช้งาน KJST One</h1><p>ระบบสารสนเทศนักเรียน · โรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี</p></div>
+</div></header>
+<main>
+  <nav class="toc" aria-label="สารบัญ">
+    <a href="#open">1. เปิดระบบ</a><a href="#login">2. เข้าสู่ระบบ</a><a href="#menu">3. เมนูต่าง ๆ</a><a href="#help">4. ลืมรหัสผ่าน</a>
+  </nav>
+
+  <section id="open">
+    <h2>1. เปิดระบบ</h2>
+    <p>สแกน QR code หรือพิมพ์ <code>panth427-kjst.github.io/KJST-One</code> ในเบราว์เซอร์</p>
+    <div class="tip warn">📱 <b>ถ้าเปิดจาก LINE</b> ปุ่ม Google จะใช้ไม่ได้ ให้แตะ “เปิดใน Chrome/Safari” หรือใช้ปุ่มด้านล่าง ซึ่งจะเปิดในเบราว์เซอร์ให้อัตโนมัติ</div>
+    <div class="tip">⭐ เพิ่มไว้ที่หน้าจอโทรศัพท์: Chrome กด ⋮ → “เพิ่มลงในหน้าจอหลัก” · Safari กด ⎙ แชร์ → “เพิ่มไปยังหน้าจอโฮม”</div>
+    <a class="btn" href="https://panth427-kjst.github.io/KJST-One/?openExternalBrowser=1">เปิด KJST One ในเบราว์เซอร์</a>
+  </section>
+
+  <section id="login">
+    <h2>2. เข้าสู่ระบบ (เลือกวิธีใดวิธีหนึ่ง)</h2>
+    <h3>วิธีที่ 1 · บัญชี Google ของโรงเรียน</h3>
+    <ol>
+      <li>กดปุ่ม <b>เข้าสู่ระบบ</b> มุมขวาบน</li>
+      <li>กดปุ่ม <b>Sign in with Google</b></li>
+      <li>เลือกบัญชีที่ลงท้ายด้วย <code>@kjst.ac.th</code> เข้าได้ทันที ไม่ต้องใช้รหัสผ่าน</li>
+    </ol>
+    <h3>วิธีที่ 2 · เลขประจำตัวประชาชน + รหัสผ่าน</h3>
+    <ol>
+      <li>กรอก <b>เลขประจำตัวประชาชน 13 หลัก</b></li>
+      <li><b>ครั้งแรก</b> รหัสผ่านคือวันเกิด 8 หลัก (วว ดด ปปปป พ.ศ.) เช่น เกิด 5 มี.ค. 2555 → <code>05032555</code></li>
+      <li>ระบบให้<b>ตั้งรหัสผ่านใหม่</b>ของตัวเอง (ห้ามใช้วันเกิด เลข ปชช. หรือเลขประจำตัวนักเรียน) ครั้งต่อไปใช้รหัสนี้</li>
+    </ol>
+    <div class="tip">🔒 ข้อมูลส่วนตัวแสดงให้เจ้าของบัญชีเห็นเท่านั้น อย่าบอกรหัสผ่านกับใคร และกด “ออกจากระบบ” เมื่อใช้เครื่องของคนอื่น</div>
+  </section>
+
+  <section id="menu">
+    <h2>3. เมนูต่าง ๆ</h2>
+    <h3>แถบเมนูด้านล่าง</h3>
+    <div class="menu">
+      <b>🏠 หน้าหลัก</b><span>คำทักทาย ประกาศจากโรงเรียนและสภานักเรียน เมนูอาหารกลางวัน และการ์ดทุกระบบ</span>
+      <b>📅 ตาราง</b><span>ตารางเรียนรายสัปดาห์ของห้องเรา ดูคาบสอนแทนได้ทันที เลื่อนดูสัปดาห์อื่นได้ และกดเต็มจอแนวนอน</span>
+      <b>✅ เวลาเรียน</b><span>สถานะการมาเรียนวันนี้ สถิติทั้งภาคเรียน และปฏิทินรายเดือน</span>
+      <b>📊 ผลเรียน</b><span>ผลการเรียนรายวิชาที่ประกาศแล้ว รวมถึงรายวิชาที่ติด 0 / ร / มส</span>
+      <b>👤 ฉัน</b><span>ข้อมูลส่วนตัว เปลี่ยนรหัสผ่าน และออกจากระบบ</span>
+    </div>
+    <h3>การ์ดบนหน้าหลัก (แตะเพื่อเปิด)</h3>
+    <div class="menu">
+      <b>📝 การสอบของฉัน</b><span>ตารางสอบของฉัน เลขที่นั่งสอบ ห้องสอบ และประกาศเปลี่ยนแปลง</span>
+      <b>🛡️ ความประพฤติ</b><span>คะแนนความประพฤติ ระดับใบรับรอง และประวัติ</span>
+      <b>💛 พี่รหัส-น้องรหัส</b><span>กิจกรรมสภานักเรียน: กระดานคำใบ้ ให้หัวใจ และอันดับ (ช่วงเปิดกิจกรรม)</span>
+    </div>
+    <div class="tip">เมนูบางอย่างแสดงเฉพาะช่วงที่เปิดใช้ เช่น การสอบ และพี่รหัส-น้องรหัส</div>
+  </section>
+
+  <section id="help">
+    <h2>4. ลืมรหัสผ่าน / เข้าไม่ได้</h2>
+    <ol>
+      <li>หน้าเข้าสู่ระบบ กด <b>ลืมรหัสผ่าน?</b> กรอกเลขประจำตัวนักเรียน 5 หลัก หรือเลข ปชช. แล้วส่งคำขอ</li>
+      <li>ติดต่อ <b>คณะกรรมการสภานักเรียน</b> พร้อมบัตรนักเรียน เพื่อยืนยันตัวตนและรีเซ็ตรหัสผ่าน</li>
+      <li>หลังรีเซ็ต ใช้วันเกิด 8 หลักเข้าใหม่ แล้วตั้งรหัสผ่านใหม่</li>
+    </ol>
+    <div class="tip">มีอีเมล @kjst.ac.th? ใช้ปุ่ม Google ได้ทันทีโดยไม่ต้องใช้รหัสผ่าน</div>
+  </section>
+
+  <footer>กลุ่มบริหารงานวิชาการ · โรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี</footer>
+</main>
+</body>
+</html>
