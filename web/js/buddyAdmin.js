@@ -39,7 +39,7 @@ function draw(msg = '') {
     </section>
     <section class="bd-box">
       <h3>นำเข้า / แก้คู่</h3>
-      <p class="small" style="margin:0">วางจาก Excel บรรทัดละ 1 คู่: <b>เลขประจำตัวพี่</b> แล้ว <b>เลขประจำตัวน้อง</b> (คั่นด้วยแท็บ เว้นวรรค หรือจุลภาค) · ถ้าพี่มีคู่อยู่แล้ว จะเปลี่ยนเป็นน้องคนใหม่</p>
+      <p class="small" style="margin:0">วางจาก Excel บรรทัดละ 1 คู่: <b>เลขประจำตัวพี่</b> แล้ว <b>เลขประจำตัวน้อง</b> (คั่นด้วยแท็บ เว้นวรรค หรือจุลภาค) · พี่ 1 คนมีน้องได้หลายคน (ใส่หลายบรรทัด) · ถ้าจะเปลี่ยนน้อง ให้ลบคู่เดิมก่อน</p>
       <textarea id="baText" rows="6" placeholder="6755	7516&#10;6695	8074">${esc(preview ? preview.text : '')}</textarea>
       <button class="bd-btn ghost" id="baCheck">ตรวจก่อนนำเข้า</button>
       ${preview ? previewHtml() : ''}
@@ -70,9 +70,9 @@ function draw(msg = '') {
 function previewHtml() {
   const p = preview;
   return `<div style="margin-top:10px">
-    <p class="small"><b>ถูกต้อง ${p.ok.length} คู่</b>${p.ok.filter(x => x.replace).length ? ` (เปลี่ยนน้องของพี่ที่มีคู่อยู่แล้ว ${p.ok.filter(x => x.replace).length} คน)` : ''} · <b class="err">ผิด ${p.errors.length} รายการ</b></p>
+    <p class="small"><b>ถูกต้อง ${p.ok.length} คู่</b>${p.ok.filter(x => x.same).length ? ` (มีอยู่แล้ว ${p.ok.filter(x => x.same).length} คู่ ข้ามให้)` : ''} · <b class="err">ผิด ${p.errors.length} รายการ</b></p>
     ${p.errors.length ? `<div class="scroll"><table>${p.errors.map(e => `<tr class="err"><td>บรรทัด ${e.line}</td><td>${esc(e.mentor)} → ${esc(e.mentee)}</td><td>${esc(e.error)}</td></tr>`).join('')}</table></div>` : ''}
-    <div class="scroll"><table>${p.ok.slice(0, 50).map(x => `<tr><td>${esc(x.mentorName)}</td><td>→ ${esc(x.menteeName)}${x.replace ? ' <b>(เปลี่ยนคู่)</b>' : x.same ? ' (มีอยู่แล้ว)' : ''}</td></tr>`).join('')}</table></div>
+    <div class="scroll"><table>${p.ok.slice(0, 50).map(x => `<tr><td>${esc(x.mentorName)}</td><td>→ ${esc(x.menteeName)}${x.same ? ' (มีอยู่แล้ว)' : ''}</td></tr>`).join('')}</table></div>
     ${p.ok.length > 50 ? `<p class="small">…และอีก ${p.ok.length - 50} คู่</p>` : ''}
     <button class="bd-btn" id="baCommit" ${p.errors.length || !p.ok.length ? 'disabled' : ''}>นำเข้า ${p.ok.length} คู่</button>
     ${p.errors.length ? '<p class="small err">แก้หรือลบบรรทัดที่ผิดก่อน แล้วกดตรวจอีกครั้ง</p>' : ''}
@@ -85,7 +85,7 @@ function pairRows() {
   return list.slice(0, 200).map(p => `<tr>
     <td>${esc(p.mentorName)}<br><span class="small">${esc(p.mentor)} · ${esc(p.mentorRoom)}${p.alias ? ' · ' + esc(p.alias) : ''}</span></td>
     <td>${esc(p.menteeName)}<br><span class="small">${esc(p.mentee)} · ${esc(p.menteeRoom)}${p.nick ? ' · น้อง' + esc(p.nick) : ''}</span></td>
-    <td><button class="bd-chip" data-rm="${esc(p.mentor)}">ลบ</button></td></tr>`).join('') + (list.length > 200 ? `<tr><td colspan="3" class="small">แสดง 200 จาก ${list.length} — พิมพ์ค้นหาเพื่อกรอง</td></tr>` : '');
+    <td><button class="bd-chip" data-rm="${esc(p.mentor)}" data-rmk="${esc(p.mentee)}">ลบ</button></td></tr>`).join('') + (list.length > 200 ? `<tr><td colspan="3" class="small">แสดง 200 จาก ${list.length} — พิมพ์ค้นหาเพื่อกรอง</td></tr>` : '');
 }
 
 async function act(action, payload, ok) {
@@ -117,6 +117,6 @@ function bind() {
 function bindRemove() {
   document.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'ยืนยันลบ'; return; }
-    act('buddyPairRemove', { mentor: b.dataset.rm }, 'ลบคู่แล้ว');
+    act('buddyPairRemove', { mentor: b.dataset.rm, mentee: b.dataset.rmk }, 'ลบคู่แล้ว');
   }));
 }

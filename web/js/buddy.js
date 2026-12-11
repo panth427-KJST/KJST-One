@@ -88,7 +88,7 @@ export function draw(msg) {
 }
 
 function heartsLabel(me) {
-  if (me.mentee && me.mentee.hearts.length && me.mentee.hearts[0].round === me.round) return me.mentee.hearts[0].total;
+  if (me.mentee) return me.mentee.kids.reduce((t, k) => t + ((k.hearts[0] && k.hearts[0].round === me.round) ? k.hearts[0].total : 0), 0);
   if (me.mentor && me.mentor.rated) return me.mentor.rated.total;
   return 0;
 }

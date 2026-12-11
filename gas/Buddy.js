@@ -85,6 +85,10 @@ function buddyPairs_() {
   if (hit) return JSON.parse(hit);
   const list = buddyRows_('BuddyPairs').rows.filter(r => r.mentor_id && r.mentee_id && r.status !== 'removed')
     .map(r => ({ mentor: r.mentor_id, mentee: r.mentee_id, alias: r.mentor_alias, nick: r.mentee_nick }));
+  // พี่ 1 คนมีน้องได้หลายคน (หลายแถว) → ฉายาใช้ร่วมกัน: เอาค่าที่ไม่ว่างค่าแรกของพี่คนนั้น
+  const al = {};
+  list.forEach(p => { if (p.alias && !al[p.mentor]) al[p.mentor] = p.alias; });
+  list.forEach(p => { p.alias = al[p.mentor] || ''; });
   cache.put('buddy:pairs', JSON.stringify(list), 120);
   return list;
 }
@@ -179,21 +183,27 @@ function buddyMe_(session) {
     };
   }
   // ฉันเป็นพี่ → น้องรหัสของฉัน
-  const down = pairs.filter(p => p.mentor === sid)[0];
-  if (down) {
-    const f = findById_(down.mentee);
-    const rounds = {};
-    heartRows().filter(h => h.mentor_id === sid && h.mentee_id === down.mentee).forEach(h => {
-      rounds[h.round] = { round: Number(h.round), care: Number(h.care), talk: Number(h.talk), hint: Number(h.hint), total: Number(h.total) };
-    });
-    const sent = hints.filter(h => h.mentor === sid && h.mentee === down.mentee);
+  // ฉันเป็นพี่ → น้องรหัสของฉัน (มีได้หลายคน ลำดับตามแถวในชีต · หน้าเว็บอ้างน้องด้วยลำดับ i ไม่ใช้รหัส)
+  const downs = pairs.filter(p => p.mentor === sid);
+  if (downs.length) {
+    const mine = hints.filter(h => h.mentor === sid);
     out.mentee = {
-      name: f ? f.student.prefix + f.student.first + ' ' + f.student.last : '',
-      classRoom: f ? f.student.classRoom : '', number: f ? f.student.number : '',
-      nick: down.nick || '', alias: down.alias || '', canAlias: !sent.length,
-      hints: sent.map(h => ({ id: h.id, round: h.round, text: h.text, at: h.at, hidden: h.hidden })).sort((a, b) => b.round - a.round),
-      sentThisRound: sent.some(h => h.round === now.round),
-      hearts: Object.keys(rounds).map(k => rounds[k]).sort((a, b) => b.round - a.round)
+      alias: downs[0].alias || '', canAlias: !mine.length,
+      kids: downs.map((down, i) => {
+        const f = findById_(down.mentee);
+        const rounds = {};
+        heartRows().filter(h => h.mentor_id === sid && h.mentee_id === down.mentee).forEach(h => {
+          rounds[h.round] = { round: Number(h.round), care: Number(h.care), talk: Number(h.talk), hint: Number(h.hint), total: Number(h.total) };
+        });
+        const sent = mine.filter(h => h.mentee === down.mentee);
+        return {
+          i: i, name: f ? f.student.prefix + f.student.first + ' ' + f.student.last : '',
+          classRoom: f ? f.student.classRoom : '', number: f ? f.student.number : '', nick: down.nick || '',
+          hints: sent.map(h => ({ id: h.id, round: h.round, text: h.text, at: h.at, hidden: h.hidden })).sort((a, b) => b.round - a.round),
+          sentThisRound: sent.some(h => h.round === now.round),
+          hearts: Object.keys(rounds).map(k => rounds[k]).sort((a, b) => b.round - a.round)
+        };
+      })
     };
   }
   return out;
@@ -229,15 +239,16 @@ function buddyBoard_(session, p) {
 
 /* ==================== พี่: ฉายา + ส่งคำใบ้ ==================== */
 
-function buddyMentorPair_(sid) {
+/** แถวทั้งหมดของพี่ (น้องหลายคน) เรียงตามชีต */
+function buddyMentorRows_(sid) {
   const t = buddyRows_('BuddyPairs');
-  const row = t.rows.filter(r => r.mentor_id === sid && r.status !== 'removed')[0];
-  if (!row) throw new AppError('FORBIDDEN', 'คุณไม่ได้เป็นพี่รหัสในกิจกรรมนี้');
-  return { t: t, row: row };
+  const rows = t.rows.filter(r => r.mentor_id === sid && r.mentee_id && r.status !== 'removed');
+  if (!rows.length) throw new AppError('FORBIDDEN', 'คุณไม่ได้เป็นพี่รหัสในกิจกรรมนี้');
+  return { t: t, rows: rows };
 }
 
 function buddySetAlias_(session, p) {
-  const m = buddyMentorPair_(session.sid);
+  const m = buddyMentorRows_(session.sid);
   if (buddyHints_().some(h => h.mentor === session.sid)) throw new AppError('BAD', 'ส่งคำใบ้แล้ว เปลี่ยนฉายาไม่ได้');
   const alias = buddyCleanText_(p.alias, BUDDY.ALIAS_MAX, 'ฉายา');
   if (alias.length < 2) throw new AppError('BAD', 'ฉายาสั้นเกินไป');
@@ -245,7 +256,7 @@ function buddySetAlias_(session, p) {
   if (buddyPairs_().some(x => x.mentor !== session.sid && String(x.alias).toLowerCase() === name.toLowerCase())) {
     throw new AppError('BAD', 'ฉายานี้มีคนใช้แล้ว ลองชื่ออื่น');
   }
-  writeByHeader_(m.t, m.row, { mentor_alias: name, updated_at: new Date() });
+  m.rows.forEach(row => writeByHeader_(m.t, row, { mentor_alias: name, updated_at: new Date() }));
   buddyClearCache_();
   audit_(session.sid, 'buddy_alias', 'buddy', session.method, 'ok');
   return buddyMe_(session);
@@ -254,8 +265,11 @@ function buddySetAlias_(session, p) {
 function buddySendHint_(session, p) {
   const now = buddyNow_();
   if (now.state !== 'open') throw new AppError('BAD', 'ยังไม่อยู่ในช่วงกิจกรรม');
-  const m = buddyMentorPair_(session.sid);
-  if (!m.row.mentor_alias) throw new AppError('BAD', 'ตั้งฉายาก่อนส่งคำใบ้');
+  const m = buddyMentorRows_(session.sid);
+  if (!m.rows.some(r => r.mentor_alias)) throw new AppError('BAD', 'ตั้งฉายาก่อนส่งคำใบ้');
+  const i = Number(p.i) || 0;
+  if (!m.rows[i]) throw new AppError('BAD', 'ไม่พบน้องรหัสคนนี้');
+  m.row = m.rows[i];
   const text = buddyCleanText_(p.text, BUDDY.HINT_MAX, 'คำใบ้');
   if (text.length < 5) throw new AppError('BAD', 'คำใบ้สั้นเกินไป');
   const lock = LockService.getScriptLock();

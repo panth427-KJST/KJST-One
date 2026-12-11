@@ -80,45 +80,50 @@ export function bindMentee(me, save) {
 /* ==================== ฉันเป็นพี่ ==================== */
 
 export function mentorHtml(me) {
-  const n = me.mentee, open = me.state === 'open', L = me.limits;
-  const hearts = n.hearts.length ? n.hearts.map(h => `
-      <div class="small" style="margin-top:8px"><b>รอบที่ ${h.round}</b></div>
-      <div class="bd-score"><div>การดูแล<b>${h.care}</b></div><div>การพูดคุย<b>${h.talk}</b></div><div>ความสม่ำเสมอฯ<b>${h.hint}</b></div><div>รวม<b>${h.total}</b></div></div>`).join('')
-    : '<p class="small">น้องยังไม่ได้ให้หัวใจ</p>';
+  const n = me.mentee, open = me.state === 'open', L = me.limits, many = n.kids.length > 1;
   const alias = n.canAlias ? `
       <form id="bdAliasF" class="row"><label style="flex:3">ฉายาของฉัน (ใช้แทนชื่อจริงจนวันเฉลย)<input id="bdAlias" maxlength="${L.ALIAS_MAX}" value="${esc(n.alias.replace(/^พี่/, ''))}" placeholder="เช่น ดาวซุปเปอร์สตาร์"></label><button class="bd-chip" style="flex:1;align-self:end">บันทึก</button></form>
-      <p class="small" style="margin:4px 0 0">เปลี่ยนได้จนกว่าจะส่งคำใบ้แรก · ระบบเติม "พี่" ข้างหน้าให้</p>`
+      <p class="small" style="margin:4px 0 0">เปลี่ยนได้จนกว่าจะส่งคำใบ้แรก · ระบบเติม "พี่" ข้างหน้าให้${many ? ' · น้องทุกคนเห็นฉายาเดียวกัน' : ''}</p>`
     : `<div style="font-size:1.05rem;font-weight:600">${esc(n.alias)}</div>`;
-  let send;
-  if (!n.alias) send = '<p class="small">ตั้งฉายาก่อน แล้วจึงส่งคำใบ้ได้</p>';
-  else if (n.sentThisRound) send = '<div class="alert alert-ok">ส่งคำใบ้รอบนี้แล้ว ขึ้นกระดานทันที · ส่งครั้งถัดไปได้เมื่อเริ่มรอบใหม่</div>';
-  else if (!open) send = `<p class="small">${me.state === 'soon' ? 'ส่งคำใบ้ได้เมื่อกิจกรรมเริ่ม' : 'ปิดรับคำใบ้แล้ว'}</p>`;
-  else send = `
-      <label>คำใบ้ถึงน้อง (ไม่เกิน ${L.HINT_MAX} ตัวอักษร)<textarea id="bdHint" rows="5" maxlength="${L.HINT_MAX}" placeholder="เช่น พี่เป็นนักกีฬาประจำห้อง ชอบเล่นบาสตอนเย็น"></textarea></label>
-      <div class="small" style="display:flex;justify-content:space-between;margin-top:4px"><span>ห้ามบอกชื่อจริง เลขประจำตัว เบอร์โทร หรือลิงก์</span><span id="bdCount">0/${L.HINT_MAX}</span></div>
-      <button class="bd-btn green" id="bdSend">ส่งคำใบ้ (รอบละ 1 ครั้ง)</button>`;
-  return `
+  const kid = k => {
+    const hearts = k.hearts.length ? k.hearts.map(h => `
+      <div class="small" style="margin-top:8px"><b>รอบที่ ${h.round}</b></div>
+      <div class="bd-score"><div>การดูแล<b>${h.care}</b></div><div>การพูดคุย<b>${h.talk}</b></div><div>ความสม่ำเสมอฯ<b>${h.hint}</b></div><div>รวม<b>${h.total}</b></div></div>`).join('')
+      : '<p class="small">น้องยังไม่ได้ให้หัวใจ</p>';
+    let send;
+    if (!n.alias) send = '<p class="small">ตั้งฉายาก่อน แล้วจึงส่งคำใบ้ได้</p>';
+    else if (k.sentThisRound) send = '<div class="alert alert-ok">ส่งคำใบ้ถึงน้องคนนี้รอบนี้แล้ว ขึ้นกระดานทันที · ส่งครั้งถัดไปได้เมื่อเริ่มรอบใหม่</div>';
+    else if (!open) send = `<p class="small">${me.state === 'soon' ? 'ส่งคำใบ้ได้เมื่อกิจกรรมเริ่ม' : 'ปิดรับคำใบ้แล้ว'}</p>`;
+    else send = `
+      <label>คำใบ้ถึงน้อง${many ? 'คนนี้' : ''} (ไม่เกิน ${L.HINT_MAX} ตัวอักษร)<textarea data-hint="${k.i}" rows="4" maxlength="${L.HINT_MAX}" placeholder="เช่น พี่เป็นนักกีฬาประจำห้อง ชอบเล่นบาสตอนเย็น"></textarea></label>
+      <div class="small" style="display:flex;justify-content:space-between;margin-top:4px"><span>ห้ามบอกชื่อจริง เลขประจำตัว เบอร์โทร หรือลิงก์</span><span data-count="${k.i}">0/${L.HINT_MAX}</span></div>
+      <button class="bd-btn green" data-send="${k.i}">ส่งคำใบ้ (รอบละ 1 ครั้ง)</button>`;
+    return `
     <section class="bd-box">
-      <div class="small">น้องรหัสของฉัน</div>
-      <div style="font-size:1.1rem;font-weight:600">${esc(n.name)}</div>
-      <div class="small">${esc(n.classRoom)} เลขที่ ${esc(n.number)}${n.nick ? ` · ชื่อเล่นบนกระดาน: น้อง${esc(n.nick)}` : ''}</div>
-    </section>
-    <section class="bd-box"><h3>ฉายาของฉัน</h3>${alias}</section>
-    <section class="bd-box"><h3>ส่งคำใบ้ · รอบที่ ${me.round || '-'}</h3>${send}</section>
-    <section class="bd-box"><h3>หัวใจที่น้องให้</h3>${hearts}</section>
-    ${n.hints.length ? `<section class="bd-box"><h3>คำใบ้ที่ส่งแล้ว</h3>${n.hints.map(h => `<div class="bd-rk"><div class="n">R${esc(h.round)}</div><div class="w" style="white-space:pre-wrap">${esc(h.text)}${h.hidden ? '<small>ถูกซ่อนโดยสภานักเรียน</small>' : ''}</div></div>`).join('')}</section>` : ''}`;
+      <div class="small">น้องรหัส${many ? ` คนที่ ${k.i + 1} จาก ${n.kids.length}` : 'ของฉัน'}</div>
+      <div style="font-size:1.1rem;font-weight:600">${esc(k.name)}</div>
+      <div class="small">${esc(k.classRoom)} เลขที่ ${esc(k.number)}${k.nick ? ` · ชื่อเล่นบนกระดาน: น้อง${esc(k.nick)}` : ''}</div>
+      <h3 style="margin-top:12px">ส่งคำใบ้ · รอบที่ ${me.round || '-'}</h3>${send}
+      <h3 style="margin-top:12px">หัวใจที่น้องให้</h3>${hearts}
+      ${k.hints.length ? `<h3 style="margin-top:12px">คำใบ้ที่ส่งแล้ว</h3>${k.hints.map(h => `<div class="bd-rk"><div class="n">R${esc(h.round)}</div><div class="w" style="white-space:pre-wrap">${esc(h.text)}${h.hidden ? '<small>ถูกซ่อนโดยสภานักเรียน</small>' : ''}</div></div>`).join('')}` : ''}
+    </section>`;
+  };
+  return `
+    <section class="bd-box"><h3>ฉายาของฉัน</h3>${alias}${many ? `<p class="small" style="margin:6px 0 0">คุณดูแลน้อง ${n.kids.length} คน ส่งคำใบ้แยกให้น้องแต่ละคนได้คนละ 1 ครั้งต่อรอบ</p>` : ''}</section>
+    ${n.kids.map(kid).join('')}`;
 }
 
 export function bindMentor(me, save) {
-  const ta = $('#bdHint');
-  if (ta) ta.addEventListener('input', () => { $('#bdCount').textContent = `${ta.value.length}/${me.limits.HINT_MAX}`; });
-  $('#bdSend')?.addEventListener('click', e => {
-    const b = e.target;
+  document.querySelectorAll('[data-hint]').forEach(ta => ta.addEventListener('input', () => {
+    document.querySelector(`[data-count="${ta.dataset.hint}"]`).textContent = `${ta.value.length}/${me.limits.HINT_MAX}`;
+  }));
+  document.querySelectorAll('[data-send]').forEach(b => b.addEventListener('click', () => {
+    const i = Number(b.dataset.send), ta = document.querySelector(`[data-hint="${i}"]`);
     if (!ta.value.trim()) { ta.focus(); return; }
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'แตะอีกครั้งเพื่อยืนยันส่ง'; return; }
     b.disabled = true; b.textContent = 'กำลังส่ง…';
-    save('buddySendHint', { text: ta.value }, 'ส่งคำใบ้แล้ว ขึ้นกระดานทันที');
-  });
+    save('buddySendHint', { text: ta.value, i }, 'ส่งคำใบ้แล้ว ขึ้นกระดานทันที');
+  }));
   $('#bdAliasF')?.addEventListener('submit', e => { e.preventDefault(); save('buddySetAlias', { alias: $('#bdAlias').value }, 'บันทึกฉายาแล้ว'); });
 }
 

@@ -19,10 +19,11 @@ function buddyRankData_(round) {
   if (hit) return JSON.parse(hit);
   const pairs = buddyPairs_(), dir = buddyDir_();
   const sum = {};
-  buddyRows_('BuddyHearts').rows.filter(h => Number(h.round) === round).forEach(h => { sum[h.mentor_id] = (sum[h.mentor_id] || 0) + (Number(h.total) || 0); });
-  const rows = pairs.filter(p => sum[p.mentor]).map(p => {
+  // นับรายคู่ (พี่ 1 คนมีน้องหลายคน = หลายคู่ แต่ละคู่สูงสุด 15 ดวงต่อรอบ เท่ากันทุกคู่)
+  buddyRows_('BuddyHearts').rows.filter(h => Number(h.round) === round).forEach(h => { const k = h.mentor_id + '>' + h.mentee_id; sum[k] = (sum[k] || 0) + (Number(h.total) || 0); });
+  const rows = pairs.filter(p => sum[p.mentor + '>' + p.mentee]).map(p => {
     const g = String((dir[p.mentor] || [''])[0]).split('/')[0];
-    return { mentor: p.mentor, mentee: p.mentee, alias: aliasOf_(p), to: menteeLabel_(p, dir), total: sum[p.mentor], level: /^ม\.[123]$/.test(g) ? 'j' : 's' };
+    return { mentor: p.mentor, mentee: p.mentee, alias: aliasOf_(p), to: menteeLabel_(p, dir), total: sum[p.mentor + '>' + p.mentee], level: /^ม\.[123]$/.test(g) ? 'j' : 's' };
   }).sort((a, b) => b.total - a.total);
   try { cache.put(key, JSON.stringify(rows), 120); } catch (e) { /* ใหญ่เกินแคช */ }
   return rows;
@@ -152,9 +153,9 @@ const buddyId_ = v => { const d = digits_(v); return d ? ('00000' + d).slice(-5)
 function buddyCheckPairs_(list) {
   const t = masterTable_(), act = {};
   t.rows.forEach(r => { const s = rowToStudent_(t, r); if (s.status === CONFIG.ACTIVE_STATUS) act[s.id] = s; });
-  const cur = buddyPairs_(), usedMentee = {}, usedMentor = {};
-  cur.forEach(p => { usedMentee[p.mentee] = p.mentor; usedMentor[p.mentor] = p.mentee; });
-  const ok = [], errors = [], seenA = {}, seenB = {};
+  const cur = buddyPairs_(), usedMentee = {};
+  cur.forEach(p => { usedMentee[p.mentee] = p.mentor; });
+  const ok = [], errors = [], seenB = {};
   list.forEach((x, i) => {
     const a = buddyId_(x[0]), b = buddyId_(x[1]), line = i + 1;
     const err = m => errors.push({ line: line, mentor: a, mentee: b, error: m });
@@ -162,11 +163,11 @@ function buddyCheckPairs_(list) {
     if (a === b) return err('พี่กับน้องเป็นคนเดียวกัน');
     if (!act[a]) return err('ไม่พบพี่ ' + a + ' (หรือไม่ได้กำลังศึกษา)');
     if (!act[b]) return err('ไม่พบน้อง ' + b + ' (หรือไม่ได้กำลังศึกษา)');
-    if (seenA[a] || seenB[b]) return err('ซ้ำในรายการที่วาง');
+    if (seenB[b]) return err('น้องซ้ำในรายการที่วาง');
     if (usedMentee[b] && usedMentee[b] !== a) return err('น้อง ' + b + ' มีพี่รหัสแล้ว (' + usedMentee[b] + ')');
-    seenA[a] = 1; seenB[b] = 1;
+    seenB[b] = 1;
     const sa = act[a], sb = act[b];
-    ok.push({ mentor: a, mentee: b, replace: !!usedMentor[a] && usedMentor[a] !== b, same: usedMentor[a] === b,
+    ok.push({ mentor: a, mentee: b, same: usedMentee[b] === a,
       mentorName: sa.prefix + sa.first + ' ' + sa.last + ' ' + sa.classRoom, menteeName: sb.prefix + sb.first + ' ' + sb.last + ' ' + sb.classRoom });
   });
   return { ok: ok, errors: errors };
@@ -182,16 +183,16 @@ function buddyImport_(session, p) {
   const chk = buddyCheckPairs_(list);
   if (!p.commit) return { preview: true, ok: chk.ok, errors: chk.errors };
   if (chk.errors.length) throw new AppError('BAD', 'ยังมีรายการผิด ' + chk.errors.length + ' รายการ แก้ก่อนนำเข้า');
-  const t = buddyRows_('BuddyPairs');
+  const t = buddyRows_('BuddyPairs'), cur = buddyPairs_();
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const headers = t.sh.getRange(1, 1, 1, t.sh.getLastColumn()).getDisplayValues()[0];
     const now = new Date(), add = [];
     chk.ok.filter(x => !x.same).forEach(x => {
-      const old = t.rows.filter(r => r.mentor_id === x.mentor && r.status !== 'removed')[0];
-      if (old) writeRowNoLock_(t.sh, headers, old, { mentee_id: "'" + x.mentee, mentee_nick: '', updated_at: now, created_by: session.sid });
-      else add.push(headers.map(h => ({ mentor_id: "'" + x.mentor, mentee_id: "'" + x.mentee, status: 'active', created_by: session.sid, updated_at: now })[h] || ''));
+      // พี่ที่มีน้องอยู่แล้ว = เพิ่มน้องอีกคน (ใช้ฉายาเดิม) · เปลี่ยนน้องต้องลบคู่เดิมก่อน
+      const alias = (cur.filter(c => c.mentor === x.mentor)[0] || {}).alias || '';
+      add.push(headers.map(h => ({ mentor_id: "'" + x.mentor, mentee_id: "'" + x.mentee, mentor_alias: alias, status: 'active', created_by: session.sid, updated_at: now })[h] || ''));
     });
     if (add.length) t.sh.getRange(t.sh.getLastRow() + 1, 1, add.length, headers.length).setValues(add);
   } finally { lock.releaseLock(); }
@@ -200,18 +201,16 @@ function buddyImport_(session, p) {
   return buddyAdmin_(session);
 }
 
-function writeRowNoLock_(sh, headers, old, rec) {
-  sh.getRange(old._row, 1, 1, headers.length).setValues([headers.map(h => (h in rec ? rec[h] : old[h] || ''))]);
-}
-
 function buddyPairRemove_(session, p) {
   requireBuddyTeacher_(session);
-  const t = buddyRows_('BuddyPairs'), id = buddyId_(p.mentor);
-  const row = t.rows.filter(r => r.mentor_id === id && r.status !== 'removed')[0];
-  if (!row) throw new AppError('NOT_FOUND', 'ไม่พบคู่นี้');
+  const t = buddyRows_('BuddyPairs'), id = buddyId_(p.mentor), kid = buddyId_(p.mentee);
+  const rows = t.rows.filter(r => r.mentor_id === id && r.status !== 'removed' && (!kid || r.mentee_id === kid));
+  if (!rows.length) throw new AppError('NOT_FOUND', 'ไม่พบคู่นี้');
+  if (rows.length > 1) throw new AppError('BAD', 'พี่คนนี้มีน้องหลายคน ระบุน้องที่จะลบ');
+  const row = rows[0];
   writeByHeader_(t, row, { status: 'removed', updated_at: new Date(), created_by: session.sid });
   buddyClearCache_();
-  audit_(session.sid, 'buddy_pair_remove', 'buddy', session.method, id);
+  audit_(session.sid, 'buddy_pair_remove', 'buddy', session.method, id + '>' + row.mentee_id);
   return buddyAdmin_(session);
 }
 
