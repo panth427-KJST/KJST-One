@@ -21,6 +21,7 @@ import { dashboardHtml, liveBlocks, MODULE_ICON } from './dashboard.js';
 import { examHomeHtml, bindExamHome } from './exam.js';
 import { viewBuddy, buddyHomeHtml } from './buddy.js';
 import { viewBuddyAdmin } from './buddyAdmin.js';
+import { checkUpdate } from './update.js';
 
 const state = {
   home: null,        // เนื้อหาหน้า Home
@@ -50,6 +51,7 @@ async function render() {
   const authed = !!session.get(), staff = authed && session.isStaff();
   const route = location.hash.replace('#', '') || (authed ? (staff ? session.staffHome() : 'app') : 'home');
   renderChrome(route, authed);
+  checkUpdate();   // เปลี่ยนหน้า → ตรวจรุ่น (เว้นช่วงอย่างน้อย 1 นาที)
 
   if (['app', 'council', 'admin', 'lunch', 'buddy', 'buddyadmin'].includes(route) || route.startsWith('m-')) { if (!authed) return go('login'); }
   // บุคลากรไม่มีข้อมูลนักเรียน → หน้าของนักเรียนพาไปหน้าบุคลากร
@@ -75,6 +77,8 @@ function handleError(e) {
     state.mustChange = true;
     return go('password');
   }
+  // error ของโค้ดหน้าเว็บ (ไม่ใช่ข้อความจาก API) มักเกิดจากหน้าเก่าที่เปิดค้างไว้ → ตรวจรุ่นทันที
+  if (!(e instanceof ApiError)) checkUpdate(true);
   setView(alertBox(e.message || 'เกิดข้อผิดพลาด') + `<button class="btn btn-ghost" data-go="home">กลับหน้าแรก</button>`);
 }
 
