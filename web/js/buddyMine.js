@@ -2,7 +2,6 @@
 //  buddyMine.js — แท็บส่วนตัวของหน้าพี่รหัส-น้องรหัส
 //    menteeHtml: "พี่ของฉัน" (ฉันเป็นน้อง) → ฉายาพี่ คำใบ้ ตั้งชื่อเล่น ให้หัวใจ 3 หัวข้อ (รอบละครั้ง แก้ไม่ได้)
 //    mentorHtml: "น้องของฉัน" (ฉันเป็นพี่) → ตั้งฉายา ส่งคำใบ้รอบละครั้ง ดูหัวใจรายหัวข้อ + ผลรวม
-//    popHtml:    มินิเกมหลง POP! (ยังไม่นับคะแนน — รอเกณฑ์) นับในเครื่องเท่านั้น
 // ============================================================
 import { esc, $ } from './ui.js';
 
@@ -87,8 +86,8 @@ export function mentorHtml(me) {
     : `<div style="font-size:1.05rem;font-weight:600">${esc(n.alias)}</div>`;
   const kid = k => {
     const hearts = k.hearts.length ? k.hearts.map(h => `
-      <div class="small" style="margin-top:8px"><b>รอบที่ ${h.round}</b></div>
-      <div class="bd-score"><div>การดูแล<b>${h.care}</b></div><div>การพูดคุย<b>${h.talk}</b></div><div>ความสม่ำเสมอฯ<b>${h.hint}</b></div><div>รวม<b>${h.total}</b></div></div>`).join('')
+      <div class="small" style="margin-top:8px"><b>รอบที่ ${h.round}</b>${h.noRate ? ' · น้องยังไม่ได้ให้คะแนน 3 หัวข้อ' : ''}</div>
+      <div class="bd-score" style="grid-template-columns:repeat(5,minmax(0,1fr))"><div>การดูแล<b>${h.care}</b></div><div>การพูดคุย<b>${h.talk}</b></div><div>ความสม่ำเสมอฯ<b>${h.hint}</b></div><div>หลง POP!<b>${h.pop || 0}</b></div><div>รวม<b>${h.total + (h.pop || 0)}</b></div></div>`).join('')
       : '<p class="small">น้องยังไม่ได้ให้หัวใจ</p>';
     let send;
     if (!n.alias) send = '<p class="small">ตั้งฉายาก่อน แล้วจึงส่งคำใบ้ได้</p>';
@@ -125,53 +124,4 @@ export function bindMentor(me, save) {
     save('buddySendHint', { text: ta.value, i }, 'ส่งคำใบ้แล้ว ขึ้นกระดานทันที');
   }));
   $('#bdAliasF')?.addEventListener('submit', e => { e.preventDefault(); save('buddySetAlias', { alias: $('#bdAlias').value }, 'บันทึกฉายาแล้ว'); });
-}
-
-/* ==================== หลง POP! ==================== */
-
-const POP_KEY = 'kjst_buddy_pop';
-const popGet = () => { try { const v = JSON.parse(localStorage.getItem(POP_KEY) || '{}'); return v; } catch { return {}; } };
-const popSet = v => { try { localStorage.setItem(POP_KEY, JSON.stringify(v)); } catch { /* เก็บไม่ได้ไม่เป็นไร */ } };
-const todayKey = () => new Date().toLocaleDateString('en-CA');
-
-export function popHtml() {
-  const v = popGet(), n = v.day === todayKey() ? v.n || 0 : 0;
-  return `
-    <section class="bd-box" style="text-align:center">
-      <span class="px" style="font-size:8px;background:#111;color:#FFD54A;padding:5px 8px;border-radius:4px">DAILY MINI-GAME</span>
-      <h3 style="margin-top:10px;justify-content:center">หลง POP!</h3>
-      <div class="small">แตะน้องหลง หรือกด Space เพื่อเก็บกระดูก</div>
-      <button class="bd-pop" id="bdPop" aria-label="แตะน้องหลง">
-        <svg viewBox="0 0 200 200" aria-hidden="true">
-          <ellipse cx="46" cy="78" rx="24" ry="40" fill="#fff" stroke="#111" stroke-width="5" transform="rotate(-18 46 78)"/>
-          <ellipse cx="154" cy="78" rx="24" ry="40" fill="#fff" stroke="#111" stroke-width="5" transform="rotate(18 154 78)"/>
-          <ellipse cx="100" cy="108" rx="66" ry="62" fill="#fff" stroke="#111" stroke-width="5"/>
-          <circle cx="76" cy="98" r="7" fill="#111"/><circle cx="124" cy="98" r="7" fill="#111"/>
-          <circle cx="62" cy="122" r="9" fill="#FFB3B3"/><circle cx="138" cy="122" r="9" fill="#FFB3B3"/>
-          <ellipse cx="100" cy="116" rx="10" ry="7" fill="#111"/>
-          <g class="open"><ellipse cx="100" cy="146" rx="22" ry="20" fill="#7A1E1E" stroke="#111" stroke-width="4"/><ellipse cx="100" cy="156" rx="12" ry="7" fill="#FF7A7A"/></g>
-          <path class="shut" d="M86 132 q7 8 14 0 q7 8 14 0" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
-          <path d="M44 166 q56 22 112 0" fill="none" stroke="#D93A2E" stroke-width="10" stroke-linecap="round"/>
-          <circle cx="100" cy="178" r="7" fill="#F8C030" stroke="#111" stroke-width="3"/>
-        </svg>
-      </button>
-      <div class="bd-stats"><div><small>กระดูกวันนี้</small><b id="bdPopN">${n}</b></div><div><small>สะสมทั้งหมด</small><b id="bdPopAll">${v.all || 0}</b></div></div>
-    </section>
-    <div class="bd-note"><b>รอกำหนดเกณฑ์</b> · อัตราแลกกระดูกเป็นคะแนนและเพดานต่อวัน สภานักเรียนจะประกาศภายหลัง ตอนนี้เล่นสนุกได้ แต่ยังไม่นับคะแนนในอันดับ</div>`;
-}
-
-export function bindPop() {
-  const btn = $('#bdPop');
-  if (!btn) return;
-  let t = null;
-  const pop = () => {
-    const v = popGet(), d = todayKey();
-    if (v.day !== d) { v.day = d; v.n = 0; }
-    v.n = (v.n || 0) + 1; v.all = (v.all || 0) + 1; popSet(v);
-    $('#bdPopN').textContent = v.n; $('#bdPopAll').textContent = v.all;
-    btn.classList.add('popped'); clearTimeout(t); t = setTimeout(() => btn.classList.remove('popped'), 120);
-  };
-  btn.addEventListener('pointerdown', e => { e.preventDefault(); pop(); });
-  btn.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pop(); } });
-  btn.focus({ preventScroll: true });
 }

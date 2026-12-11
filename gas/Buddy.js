@@ -168,6 +168,8 @@ function buddyMe_(session) {
   const hints = buddyHints_(), dir = buddyDir_();
   let hearts = null;
   const heartRows = () => (hearts = hearts || buddyRows_('BuddyHearts').rows);
+  let pops = null;
+  const popRows = () => (pops = pops || buddyRows_('BuddyPopHearts').rows);
 
   // ฉันเป็นน้อง → พี่รหัสของฉัน (ฉายาเท่านั้น)
   const up = pairs.filter(p => p.mentee === sid)[0];
@@ -193,7 +195,12 @@ function buddyMe_(session) {
         const f = findById_(down.mentee);
         const rounds = {};
         heartRows().filter(h => h.mentor_id === sid && h.mentee_id === down.mentee).forEach(h => {
-          rounds[h.round] = { round: Number(h.round), care: Number(h.care), talk: Number(h.talk), hint: Number(h.hint), total: Number(h.total) };
+          rounds[h.round] = { round: Number(h.round), care: Number(h.care), talk: Number(h.talk), hint: Number(h.hint), total: Number(h.total), pop: 0 };
+        });
+        // หัวใจจากหลง POP! (น้องแลกได้หลายดวง ไม่ต้องให้คะแนน 3 หมวดก่อน)
+        popRows().filter(h => h.mentor_id === sid && h.mentee_id === down.mentee).forEach(h => {
+          const r = rounds[h.round] || (rounds[h.round] = { round: Number(h.round), care: 0, talk: 0, hint: 0, total: 0, pop: 0, noRate: true });
+          r.pop += Number(h.hearts) || 0;
         });
         const sent = mine.filter(h => h.mentee === down.mentee);
         return {

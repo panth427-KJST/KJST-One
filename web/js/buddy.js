@@ -6,7 +6,8 @@
 // ============================================================
 import { call } from './api.js';
 import { esc, $, setView, loading, alertBox } from './ui.js';
-import { menteeHtml, bindMentee, mentorHtml, bindMentor, popHtml, bindPop } from './buddyMine.js';
+import { menteeHtml, bindMentee, mentorHtml, bindMentor } from './buddyMine.js';
+import { popHtml, bindPop, popRankHtml } from './buddyPop.js';
 
 (function ensureBuddyCss() {
   if (typeof document === 'undefined') return;
@@ -37,7 +38,7 @@ export function ago(at) {
 
 export const heart = (fill = '#E5392B') => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z" fill="${fill}" stroke="#111" stroke-width="1.6"/></svg>`;
 
-const st = { me: null, tab: 'board', board: null, f: { grade: '', room: '', round: 0, q: '' }, rank: null, rankRound: 0, rankTab: 'all', msg: '' };
+const st = { me: null, tab: 'board', board: null, f: { grade: '', room: '', round: 0, q: '' }, rank: null, rankRound: 0, rankTab: 'all', rankKind: 'pair', msg: '' };
 
 export async function viewBuddy() {
   setView(loading('กำลังเข้าสู่ P\'RAHAD WORLD…'));
@@ -88,7 +89,7 @@ export function draw(msg) {
 }
 
 function heartsLabel(me) {
-  if (me.mentee) return me.mentee.kids.reduce((t, k) => t + ((k.hearts[0] && k.hearts[0].round === me.round) ? k.hearts[0].total : 0), 0);
+  if (me.mentee) return me.mentee.kids.reduce((t, k) => t + ((k.hearts[0] && k.hearts[0].round === me.round) ? k.hearts[0].total + (k.hearts[0].pop || 0) : 0), 0);
   if (me.mentor && me.mentor.rated) return me.mentor.rated.total;
   return 0;
 }
@@ -259,13 +260,17 @@ async function reloadBoard() {
 function rankHtml() {
   const k = st.rank;
   if (!k) return `<div class="bd-empty">กำลังโหลด…</div>`;
-  if (!k.round) return `<div class="bd-empty">อันดับจะเริ่มเมื่อกิจกรรมเปิด</div>`;
+  const kinds = `<div class="bd-chips" style="margin:0 12px">${[['pair', 'อันดับพี่รหัส'], ['pop', 'จอมรัว หลง POP!']].map(t => `<button class="bd-chip ${st.rankKind === t[0] ? 'on' : ''}" data-rkind="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+  if (st.rankKind === 'pop') return kinds + popRankHtml(k.pop);
+  if (!k.round) return kinds + `<div class="bd-empty">อันดับจะเริ่มเมื่อกิจกรรมเปิด</div>`;
+  const prize = i => (k.prizes && k.prizes[i] ? `<div class="pz">${esc(k.prizes[i])}</div>` : '');
+  const pts = x => `${x.total} ดวง${x.pop ? `<small>หัวใจ ${x.hearts} · POP ${x.pop}</small>` : ''}`;
   const list = k.lists[st.rankTab] || [];
   const p = list.slice(0, 3), H = [60, 36, 20], C = ['#F8C030', '#C9CED6', '#D9A07A'];
-  const pod = [1, 0, 2].map(i => p[i] ? `<div><div class="no">${p[i].rank}</div><div class="nm">${esc(p[i].alias)}</div><div class="rm">${esc(p[i].to)}</div><div class="pt">${p[i].total} ดวง</div><div class="bar" style="height:${H[i]}px;background:${C[i]}"></div></div>` : '<div style="visibility:hidden"></div>').join('');
+  const pod = [1, 0, 2].map(i => p[i] ? `<div><div class="no">${p[i].rank}</div><div class="nm">${esc(p[i].alias)}</div><div class="rm">${esc(p[i].to)}</div><div class="pt">${pts(p[i])}</div>${prize(p[i].rank - 1)}<div class="bar" style="height:${H[i]}px;background:${C[i]}"></div></div>` : '<div style="visibility:hidden"></div>').join('');
   const rounds = []; for (let i = k.rounds; i >= 1; i--) rounds.push(i);
-  const mine = (k.mine || []).map(m => `<div class="bd-rk me"><div class="n">${m.rank}</div><div class="w">${m.asMentor ? 'สายของฉัน (ฉันเป็นพี่)' : 'สายของฉัน (พี่ของฉัน)'}<small>${esc(m.alias)} · ${esc(m.to)}</small></div><div class="p">${m.total} ดวง</div></div>`).join('');
-  return `
+  const mine = (k.mine || []).map(m => `<div class="bd-rk me"><div class="n">${m.rank}</div><div class="w">${m.asMentor ? 'สายของฉัน (ฉันเป็นพี่)' : 'สายของฉัน (พี่ของฉัน)'}<small>${esc(m.alias)} · ${esc(m.to)}</small></div><div class="p">${pts(m)}</div></div>`).join('');
+  return kinds + `
     <section class="bd-box">
       <div class="row" style="margin-top:0">
         <label>รอบ<select id="bdRankRound">${rounds.map(i => `<option value="${i}" ${i === k.round ? 'selected' : ''}>รอบที่ ${i}</option>`).join('')}</select></label>
@@ -276,9 +281,9 @@ function rankHtml() {
     ${list.length ? `<div class="bd-pod">${pod}</div>` : `<div class="bd-empty">ยังไม่มีน้องให้หัวใจในรอบนี้</div>`}
     <section class="bd-box">
       ${mine}
-      ${list.slice(3).map(x => `<div class="bd-rk"><div class="n">${x.rank}</div><div class="w">${esc(x.alias)}<small>${esc(x.to)}</small></div><div class="p">${x.total} ดวง</div></div>`).join('') || (mine ? '' : '<p class="small">อันดับ 4 เป็นต้นไปจะขึ้นที่นี่</p>')}
+      ${list.slice(3).map(x => `<div class="bd-rk"><div class="n">${x.rank}</div><div class="w">${esc(x.alias)}<small>${esc(x.to)}</small></div><div class="p">${pts(x)}</div></div>`).join('') || (mine ? '' : '<p class="small">อันดับ 4 เป็นต้นไปจะขึ้นที่นี่</p>')}
     </section>
-    <div class="bd-note"><b>คิดคะแนนอย่างไร</b><br>ผลรวมหัวใจที่น้องให้ 3 หัวข้อ (การดูแล · การพูดคุย · ความสม่ำเสมอในการให้คำใบ้) หัวข้อละ 1–5 ดวง สูงสุด 15 ดวงต่อรอบ · เริ่มนับใหม่ทุกรอบ · คะแนนหลง POP! รอกำหนดเกณฑ์</div>`;
+    <div class="bd-note"><b>คิดคะแนนอย่างไร</b><br>ผลรวมหัวใจที่น้องให้ 3 หัวข้อ (การดูแล · การพูดคุย · ความสม่ำเสมอในการให้คำใบ้) หัวข้อละ 1–5 ดวง (สูงสุด 15 ดวง) + หัวใจที่น้องแลกจากหลง POP! (ทุก 20 ครั้ง = 1 ดวง ไม่จำกัด) · เริ่มนับใหม่ทุกรอบ${k.prizes && k.prizes.some(Boolean) ? '' : ' · ของรางวัลจะประกาศภายหลัง'}</div>`;
 }
 
 async function loadRank(round) {
@@ -311,6 +316,7 @@ function bind() {
   }));
   $('#bdRankRound')?.addEventListener('change', e => loadRank(Number(e.target.value)));
   document.querySelectorAll('[data-rk]').forEach(b => b.addEventListener('click', () => { st.rankTab = b.dataset.rk; draw(); }));
+  document.querySelectorAll('[data-rkind]').forEach(b => b.addEventListener('click', () => { st.rankKind = b.dataset.rkind; draw(); }));
   const save = async (action, payload, okText) => {
     try { st.me = await call(action, payload); st.board = null; st.rank = null; draw(alertBox(okText, 'ok')); window.scrollTo(0, 0); }
     catch (e) { draw(alertBox(e.message)); window.scrollTo(0, 0); }

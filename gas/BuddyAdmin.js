@@ -2,7 +2,8 @@
  * ============================================================
  *  BuddyAdmin.js — พี่รหัส-น้องรหัส: อันดับ · แจ้งคำใบ้ไม่เหมาะสม · หน้าจัดการ
  * ============================================================
- *  อันดับ: ผลรวมหัวใจของแต่ละสายในรอบนั้น (นับใหม่ทุกรอบ) แสดงด้วยฉายา + ห้องของน้อง
+ *  อันดับ: ผลรวมหัวใจของแต่ละคู่ในรอบนั้น = หัวใจ 3 หมวด + หัวใจจากหลง POP! (นับใหม่ทุกรอบ) แสดงด้วยฉายา + ห้องของน้อง
+ *  อันดับจอมรัว หลง POP!: BuddyPop.js (ยอดกดสะสมทั้งซีซั่น)
  *  ผู้จัดการ
  *    - ครูที่ปรึกษาสภานักเรียน (Staff role council) / admin: จับคู่ นำเข้า ตั้งรอบ เฉลย ซ่อนคำใบ้
  *    - นักเรียนสภา (Roles council): ซ่อน/แสดงคำใบ้ที่ถูกแจ้งเท่านั้น (ไม่เห็นว่าใครคู่กับใคร)
@@ -21,9 +22,11 @@ function buddyRankData_(round) {
   const sum = {};
   // นับรายคู่ (พี่ 1 คนมีน้องหลายคน = หลายคู่ แต่ละคู่สูงสุด 15 ดวงต่อรอบ เท่ากันทุกคู่)
   buddyRows_('BuddyHearts').rows.filter(h => Number(h.round) === round).forEach(h => { const k = h.mentor_id + '>' + h.mentee_id; sum[k] = (sum[k] || 0) + (Number(h.total) || 0); });
-  const rows = pairs.filter(p => sum[p.mentor + '>' + p.mentee]).map(p => {
-    const g = String((dir[p.mentor] || [''])[0]).split('/')[0];
-    return { mentor: p.mentor, mentee: p.mentee, alias: aliasOf_(p), to: menteeLabel_(p, dir), total: sum[p.mentor + '>' + p.mentee], level: /^ม\.[123]$/.test(g) ? 'j' : 's' };
+  const pop = buddyPopHeartsOf_(round);   // หัวใจที่น้องแลกจากหลง POP! (ไม่มีเพดาน)
+  const rows = pairs.filter(p => sum[p.mentor + '>' + p.mentee] || pop[p.mentor + '>' + p.mentee]).map(p => {
+    const k = p.mentor + '>' + p.mentee, g = String((dir[p.mentor] || [''])[0]).split('/')[0];
+    const hearts = sum[k] || 0, pops = pop[k] || 0;
+    return { mentor: p.mentor, mentee: p.mentee, alias: aliasOf_(p), to: menteeLabel_(p, dir), hearts: hearts, pop: pops, total: hearts + pops, level: /^ม\.[123]$/.test(g) ? 'j' : 's' };
   }).sort((a, b) => b.total - a.total);
   try { cache.put(key, JSON.stringify(rows), 120); } catch (e) { /* ใหญ่เกินแคช */ }
   return rows;
@@ -38,11 +41,11 @@ function rankList_(rows) {
 /** p = { round } (ว่าง = รอบปัจจุบัน) */
 function buddyRank_(session, p) {
   const now = buddyNow_();
-  if (now.state === 'off' || !now.last) return { state: now.state, round: 0, rounds: 0, lists: { all: [], j: [], s: [] }, mine: null };
+  if (now.state === 'off' || !now.last) return { state: now.state, round: 0, rounds: 0, lists: { all: [], j: [], s: [] }, mine: null, prizes: buddyPrizes_(), pop: { list: [], mine: null, players: 0 } };
   let round = Number(p && p.round) || now.last;
   if (round < 1 || round > now.last) round = now.last;
   const rows = buddyRankData_(round);
-  const strip = r => ({ rank: r.rank, alias: r.alias, to: r.to, total: r.total });
+  const strip = r => ({ rank: r.rank, alias: r.alias, to: r.to, hearts: r.hearts, pop: r.pop, total: r.total });
   const lists = {};
   [['all', rows], ['j', rows.filter(r => r.level === 'j')], ['s', rows.filter(r => r.level === 's')]].forEach(x => { lists[x[0]] = rankList_(x[1]).slice(0, 30).map(strip); });
   const allRanked = rankList_(rows);
@@ -50,7 +53,8 @@ function buddyRank_(session, p) {
   const c = buddyConf_();
   return {
     state: now.state, round: round, rounds: now.last, range: buddyRoundRange_(c, round),
-    final: now.state === 'ended' || round < now.round, lists: lists, mine: mine || [], count: rows.length
+    final: now.state === 'ended' || round < now.round, lists: lists, mine: mine || [], count: rows.length,
+    prizes: buddyPrizes_(), pop: buddyPopRank_(session)
   };
 }
 

@@ -43,6 +43,7 @@ const PRIVATE_ACTIONS = {
   buddySetNick: (s, p) => buddySetNick_(s, p),
   buddySendHint: (s, p) => buddySendHint_(s, p),
   buddyRate: (s, p) => buddyRate_(s, p),
+  buddyPop: (s, p) => buddyPop_(s, p),               // หลง POP!: ส่งยอดกดเป็นชุด + แลกหัวใจ (BuddyPop.js)
   buddyReport: (s, p) => buddyReport_(s, p),
   buddyAdmin: (s) => buddyAdmin_(s),                    // นักเรียนสภา: ดู/ซ่อนคำใบ้ที่ถูกแจ้ง
   buddyModerate: (s, p) => buddyModerate_(s, p),

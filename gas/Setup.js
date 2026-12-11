@@ -25,14 +25,17 @@ const PORTAL_TABS = {
   Lunch: ['date', 'file_id', 'items', 'note', 'ai_image', 'created_by', 'updated_at', 'status'],
   BuddyPairs: ['mentor_id', 'mentee_id', 'mentor_alias', 'mentee_nick', 'status', 'created_by', 'updated_at'],
   BuddyHints: ['id', 'round', 'mentor_id', 'mentee_id', 'text', 'created_at', 'status', 'reports', 'reported_by', 'hidden_by', 'hidden_at'],
-  BuddyHearts: ['round', 'mentee_id', 'mentor_id', 'care', 'talk', 'hint', 'total', 'created_at']
+  BuddyHearts: ['round', 'mentee_id', 'mentor_id', 'care', 'talk', 'hint', 'total', 'created_at'],
+  BuddyPops: ['student_id', 'total', 'day', 'today', 'redeemed', 'last_ms', 'updated_at', 'legacy'],
+  BuddyPopHearts: ['round', 'mentee_id', 'mentor_id', 'hearts', 'updated_at']
 };
 
 // คอลัมน์ที่ต้องเป็นข้อความ (กัน Sheets แปลงรหัส/วันที่เอง)
 const TEXT_COLUMNS = {
   Credentials: ['A:A'], AuditLog: ['B:B'], EditRequests: ['C:C'],
   Roles: ['A:A'], Greetings: ['A:A', 'E:E'], Announcements: ['A:A', 'D:F'], SchoolNews: ['A:A', 'D:F'], Lunch: ['A:A', 'F:F'], ResetRequests: ['A:C', 'E:F'],
-  BuddyPairs: ['A:B'], BuddyHints: ['A:A', 'C:D', 'F:F', 'I:I'], BuddyHearts: ['B:C', 'H:H']
+  BuddyPairs: ['A:B'], BuddyHints: ['A:A', 'C:D', 'F:F', 'I:I'], BuddyHearts: ['B:C', 'H:H'],
+  BuddyPops: ['A:A', 'C:C', 'G:G'], BuddyPopHearts: ['B:C', 'E:E']
 };
 
 const DEFAULT_SETTINGS = [
@@ -52,7 +55,14 @@ const DEFAULT_SETTINGS = [
   ['buddy_start', '2026-12-11', 'พี่รหัส-น้องรหัส: วันเริ่ม (ค.ศ.)'],
   ['buddy_first_end', '2026-12-20', 'พี่รหัส-น้องรหัส: วันสิ้นสุดรอบที่ 1 (จากนั้นรอบละ 1 สัปดาห์ จ.–อา.)'],
   ['buddy_end', '', 'พี่รหัส-น้องรหัส: วันสิ้นสุดกิจกรรม (ว่าง = ไม่กำหนด)'],
-  ['buddy_reveal', 'FALSE', 'พี่รหัส-น้องรหัส: TRUE = เฉลยสายรหัส (น้องเห็นชื่อจริงพี่)']
+  ['buddy_reveal', 'FALSE', 'พี่รหัส-น้องรหัส: TRUE = เฉลยสายรหัส (น้องเห็นชื่อจริงพี่)'],
+  ['buddy_pop_per_heart', '20', 'หลง POP!: กดกี่ครั้งแลกหัวใจให้พี่รหัสได้ 1 ดวง'],
+  ['buddy_pop_rate', '15', 'หลง POP!: นับไม่เกินกี่ครั้งต่อวินาที (กันโปรแกรมกด)'],
+  ['buddy_pop_daily', '3000', 'หลง POP!: นับไม่เกินกี่ครั้งต่อวัน'],
+  ['buddy_pop_legacy_max', '3000', 'หลง POP!: ยอดเดิมที่เก็บในเครื่อง (ก่อน 11 ธ.ค.) นำมานับได้ไม่เกินเท่านี้ ครั้งเดียวต่อคน'],
+  ['buddy_prize_1', '', 'พี่รหัส-น้องรหัส: ของรางวัลอันดับ 1 (ว่าง = ยังไม่ประกาศ)'],
+  ['buddy_prize_2', '', 'พี่รหัส-น้องรหัส: ของรางวัลอันดับ 2'],
+  ['buddy_prize_3', '', 'พี่รหัส-น้องรหัส: ของรางวัลอันดับ 3']
 ];
 
 const DEFAULT_HOME = [
