@@ -27,7 +27,7 @@ function buddyPopConf_() {
 /** เขียนแถวตามหัวตาราง (ไม่ล็อกซ้ำ — ผู้เรียกถือ lock อยู่แล้ว) */
 function popWrite_(t, old, rec) {
   const headers = t.sh.getRange(1, 1, 1, t.sh.getLastColumn()).getDisplayValues()[0];
-  const row = headers.map(h => (h in rec ? rec[h] : (old ? old[h] || '' : '')));
+  const row = headers.map(h => keepText_(h in rec ? rec[h] : (old ? old[h] || '' : '')));   // keepText_: คงเลข 0 ของรหัส (Council.js)
   if (old) t.sh.getRange(old._row, 1, 1, row.length).setValues([row]);
   else t.sh.appendRow(row);
 }

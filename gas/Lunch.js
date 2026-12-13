@@ -69,7 +69,7 @@ function lunchSave_(session, p) {
     status: old ? old.status || 'active' : 'active'
   };
   const headers = t.sh.getRange(1, 1, 1, t.sh.getLastColumn()).getDisplayValues()[0];
-  const row = headers.map(h => (h in rec ? rec[h] : (old ? old[h] || '' : '')));
+  const row = headers.map(h => keepText_(h in rec ? rec[h] : (old ? old[h] || '' : '')));
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {

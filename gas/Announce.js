@@ -89,7 +89,7 @@ function annSave_(src, actor, method, p, extra) {
   if (extra) Object.assign(rec, extra);
   const headers = t.sh.getRange(1, 1, 1, t.sh.getLastColumn()).getDisplayValues()[0];
   if (fileId && headers.indexOf('file_id') < 0) throw new AppError('CONFIG', 'ชีต ' + S.sheet + ' ยังไม่มีคอลัมน์ file_id — รัน setup ใหม่');
-  const row = headers.map(h => (h in rec ? rec[h] : (old ? old[h] || '' : '')));
+  const row = headers.map(h => keepText_(h in rec ? rec[h] : (old ? old[h] || '' : '')));
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {

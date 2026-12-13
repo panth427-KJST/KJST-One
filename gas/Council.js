@@ -69,13 +69,21 @@ function isPublished_(status) { return !status || status === 'active'; }
 /** เขียนแถวโดยอ้างชื่อหัวตาราง (คอลัมน์ที่ชีตยังไม่มีจะถูกข้าม) */
 function writeByHeader_(t, old, rec) {
   const headers = t.sh.getRange(1, 1, 1, t.sh.getLastColumn()).getDisplayValues()[0];
-  const row = headers.map(h => (h in rec ? rec[h] : (old ? old[h] || '' : '')));
+  const row = headers.map(h => keepText_(h in rec ? rec[h] : (old ? old[h] || '' : '')));
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     if (old) t.sh.getRange(old._row, 1, 1, row.length).setValues([row]);
     else t.sh.appendRow(row);
   } finally { lock.releaseLock(); }
+}
+
+/**
+ * ข้อความที่ขึ้นต้นด้วย 0 แล้วตามด้วยตัวเลข (รหัสนักเรียน 06731) → เติม ' นำหน้า
+ * กันชีตแปลงเป็นตัวเลขแล้วเลข 0 หาย ตอนเขียนค่าเดิมของแถวกลับลงไป (บั๊ก 13 ธ.ค. 2569)
+ */
+function keepText_(v) {
+  return typeof v === 'string' && /^0\d+$/.test(v) ? "'" + v : v;
 }
 
 /* ==================== เวลา ==================== */

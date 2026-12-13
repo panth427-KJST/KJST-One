@@ -76,8 +76,12 @@ function buddyRows_(name) {
     sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#1E3A8A').setFontColor('#FFFFFF');
     sh.setFrozenRows(1);
   }
-  return sheetRows_(name);
+  const t = sheetRows_(name);
+  // รหัสนักเรียนที่เลข 0 หายไปแล้ว (6731) → เติมกลับเป็น 5 หลัก ให้หาแถวเจอ (ข้อมูลก่อนแก้บั๊ก 13 ธ.ค.)
+  t.rows.forEach(r => BUDDY_ID_COLS.forEach(k => { if (r[k] && /^\d{1,4}$/.test(r[k])) r[k] = ('0000' + r[k]).slice(-5); }));
+  return t;
 }
+const BUDDY_ID_COLS = ['mentor_id', 'mentee_id', 'student_id'];
 
 function buddyPairs_() {
   const cache = CacheService.getScriptCache();
