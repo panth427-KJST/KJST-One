@@ -42,7 +42,7 @@ function examMine_(s, cfg) {
   const ver = meta.reduce((n, m) => Math.max(n, m.ver), 0);
 
   const cache = CacheService.getScriptCache();
-  const key = 'exam:me:' + round.id + ':v' + round.ver + '.' + (seatsMeta ? seatsMeta.ver : 0) + '.' + ver + ':' + s.id;
+  const key = 'exam:me2:' + round.id + ':v' + round.ver + '.' + (seatsMeta ? seatsMeta.ver : 0) + '.' + ver + ':' + s.id;
   let base = cache.get(key);
   if (base) base = JSON.parse(base);
   else {
@@ -79,7 +79,7 @@ function examBuild_(s, sched, ids, seatsMeta, ver) {
           date: r['วันที่'], start: r['เริ่ม'], end: r['สิ้นสุด'], code: r['รหัสวิชา'], name: r['ชื่อวิชา'],
           seat: {
             no: r['เลขที่นั่ง'], roomNo: r['ห้องสอบที่'], roomName: r['ชื่อห้องสอบ'], zone: r['โซน'],
-            row: r['แถว'], col: r['ลำดับในแถว']
+            row: r['แถว'], col: r['ลำดับในแถว'], plan: r['ผัง']
           }
         };
       });

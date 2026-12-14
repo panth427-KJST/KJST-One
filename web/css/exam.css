@@ -90,3 +90,32 @@
 .ex-free { background: #F1F5F9; border-radius: 12px; padding: 10px 12px; color: #475569; margin: 4px 0; }
 .ex-free b { font: 500 .92rem var(--head); display: block; }
 .ex-foot { text-align: center; font-size: .85rem; color: var(--muted); padding: 2px 8px; }
+
+/* ผังที่นั่งในห้องสอบ (examMap.js) */
+.ex-mapbtn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 4px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); font: 500 .88rem var(--head); cursor: pointer; }
+.ex-mapbtn:active { background: #EFF6FF; }
+.modal-bg:has(.ex-map) { padding: 10px; }
+.modal.ex-map { max-width: 560px; padding: 16px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.ex-map-h { display: flex; align-items: center; }
+.ex-map-h h3 { margin: 0; color: var(--navy); }
+.ex-x.dark { color: var(--ink); margin: -6px -6px 0 auto; }
+.ex-map-info { display: flex; flex-direction: column; gap: 2px; }
+.ex-map-me { margin-top: 4px; background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 10px; padding: 6px 10px; font-size: .92rem; }
+.ex-map-me b { font-family: var(--head); color: var(--gold-dk); }
+.ex-front { background: linear-gradient(90deg, #334155, #475569); color: #fff; text-align: center; border-radius: 8px; padding: 6px; font-size: .8rem; }
+.ex-grid-wrap { overflow-x: auto; padding-bottom: 4px; border-radius: 10px; }
+.ex-grid { display: flex; gap: 4px; min-width: min-content; }
+.ex-col { flex: 1 0 44px; display: flex; flex-direction: column; gap: 4px; }
+.ex-col-h { text-align: center; font: 600 .78rem/1.25 var(--head); color: #fff; background: var(--lv, #94A3B8); border-radius: 7px 7px 0 0; padding: 4px 2px; }
+.ex-col-h small { display: block; font: 500 .66rem Sarabun, sans-serif; opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-col-h.mine { box-shadow: 0 0 0 2px var(--gold); }
+.ex-desk { height: 40px; border-radius: 7px; border: 1px solid var(--line); border-left: 4px solid var(--lv, #CBD5E1); background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: .74rem; }
+.ex-desk .sy { color: var(--lv); font-size: .85rem; }
+.ex-desk .sq { color: var(--muted); font-family: var(--head); }
+.ex-desk.empty { border: 1px dashed #CBD5E1; background: repeating-linear-gradient(45deg, #F8FAFC, #F8FAFC 5px, #F1F5F9 5px, #F1F5F9 10px); color: #94A3B8; justify-content: center; }
+.ex-desk.me { background: var(--gold); border-color: var(--gold-dk); border-left-color: var(--gold-dk); color: #1E293B; box-shadow: 0 0 0 3px rgba(245, 158, 11, .35); animation: exMe 1.6s ease-in-out 3; }
+.ex-desk.me b { font: 600 .85rem var(--head); } .ex-desk.me .sq { color: #1E293B; }
+@keyframes exMe { 50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, .15); } }
+.ex-legend { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ex-lg-me { background: var(--gold); border-radius: 6px; padding: 0 8px; font: 600 .8rem var(--head); }
+.ex-map-close { width: 100%; }

@@ -26,6 +26,7 @@ const PRIVATE_ACTIONS = {
   bootstrap: (s) => bootstrap_(s),
   module: (s, p) => moduleDetail_(s, p),
   getMyExam: (s) => moduleDetail_(s, { module: 'exam' }),   // การสอบของฉัน (กรองด้วยรหัสจาก Guard)
+  getExamSeatMap: (s, p) => getExamSeatMap_(s, p),           // ผังห้องสอบ (เฉพาะช่วงที่ตัวเองมีที่นั่ง · ไม่มีชื่อ/รหัสคนอื่น)
   changePassword: (s, p) => changePassword_(s, p),
   councilList: (s) => councilList_(s),
   resetList: (s) => councilResetList_(s),

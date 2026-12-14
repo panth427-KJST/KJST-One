@@ -6,11 +6,13 @@
 // ============================================================
 import { esc } from '../ui.js';
 import { lvTag, dayLong, dayShort, testBar } from '../exam.js';
+import { openSeatMap } from '../examMap.js';
 
 const ackKey = d => `kjst_exam_ack_${d.round.id}_${d.changes.ver}`;
 const acked = d => { try { return localStorage.getItem(ackKey(d)) === '1'; } catch { return false; } };
 const ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const BACK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>';
+const GRID = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="4" rx="1"/><path d="M5 11h3v3H5zM10.5 11h3v3h-3zM16 11h3v3h-3zM5 17h3v3H5zM10.5 17h3v3h-3zM16 17h3v3h-3z"/></svg>';
 const BELL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 
 export default {
@@ -42,8 +44,13 @@ export default {
         หากข้อมูลไม่ถูกต้อง ติดต่องานวัดผล กลุ่มบริหารงานวิชาการ</div></div>`;
   },
 
-  /** ปิดแบนเนอร์ → จำไว้ด้วย roundId + ฉบับที่ (ฉบับใหม่จะขึ้นอีก) */
+  /** ปุ่มผังห้องสอบ + ปิดแบนเนอร์ (จำไว้ด้วย roundId + ฉบับที่ ฉบับใหม่จะขึ้นอีก) */
   mount(root, d) {
+    // ผังที่นั่งในห้องสอบ (ผูกกับปุ่มโดยตรง — #view ใช้ซ้ำทุกหน้า ห้ามผูกที่ root)
+    root.querySelectorAll('[data-exam-map]').forEach(b => b.addEventListener('click', () => {
+      const [date, start] = b.dataset.examMap.split('|');
+      openSeatMap(date, start);
+    }));
     root.querySelectorAll('[data-exam-ack]').forEach(b => b.addEventListener('click', () => {
       try { localStorage.setItem(ackKey(d), '1'); } catch { /* ไม่เป็นไร */ }
       const el = root.querySelector('.ex-chg');
@@ -87,7 +94,8 @@ function slotHtml(s, x, d) {
   const seat = t ? `
       <div class="ex-rm">ห้องสอบที่ ${esc(t.roomNo)}${t.roomName ? ' · ' + esc(t.roomName) : ''}${t.zone ? ' · ' + esc(t.zone) : ''}</div>
       <div class="ex-no">${esc(t.no)}</div>
-      ${t.row ? `<div class="ex-pos">แถว ${esc(t.row)} โต๊ะที่ ${esc(t.col)} <span>(นับจากหน้าห้อง)</span></div>` : ''}` :
+      ${t.row ? `<div class="ex-pos">แถว ${esc(t.row)} โต๊ะที่ ${esc(t.col)} <span>(นับจากหน้าห้อง)</span></div>` : ''}
+      ${t.row ? `<button type="button" class="ex-mapbtn" data-exam-map="${esc(x.date)}|${esc(s.start)}">${GRID}ดูผังที่นั่งในห้องสอบ</button>` : ''}` :
     (d.seatsPublished && !elective ? '<div class="ex-rm">ยังไม่มีเลขที่นั่ง — ติดต่องานวัดผล</div>' : '');
   return `<div class="ex-slot ${next ? 'next' : done ? 'done' : ''} ${s.move ? 'mv-' + s.move : ''}">
       ${mv}<div class="hd"><span>${time} <small>${esc(s.min ? s.min + ' นาที' : '')}</small></span>${st}</div>
