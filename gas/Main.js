@@ -54,6 +54,7 @@ const PRIVATE_ACTIONS = {
 // บุคลากร (session.staff) เรียกได้เฉพาะชุดนี้ — นักเรียนเรียกไม่ได้ (แต่ละ action ตรวจ role อีกชั้น)
 const STAFF_ACTIONS = {
   adminList: (s) => adminList_(s),
+  statsGet: (s, p) => statsGet_(s, p),                    // สถิติการใช้งาน (admin)
   councilList: (s) => councilList_(s),                    // ครูที่ปรึกษาสภานักเรียน (role council) / admin
   councilReview: (s, p) => councilReview_(s, p),
   greetingSave: (s, p) => greetingSave_(s, p),

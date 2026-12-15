@@ -21,6 +21,7 @@ import { dashboardHtml, liveBlocks, MODULE_ICON } from './dashboard.js';
 import { examHomeHtml, bindExamHome } from './exam.js';
 import { viewBuddy, buddyHomeHtml } from './buddy.js';
 import { viewBuddyAdmin } from './buddyAdmin.js';
+import { viewStats } from './stats.js';
 import { checkUpdate } from './update.js';
 
 const state = {
@@ -40,7 +41,8 @@ const routes = {
   admin: viewAdmin,      // บุคลากร role admin (server ตรวจสิทธิ์)
   lunch: viewLunch,      // บุคลากร role lunch
   buddy: viewBuddy,      // พี่รหัส-น้องรหัส (นักเรียน)
-  buddyadmin: viewBuddyAdmin
+  buddyadmin: viewBuddyAdmin,
+  stats: viewStats       // สถิติการใช้งาน (admin)
 };
 
 function go(route) {
@@ -53,11 +55,11 @@ async function render() {
   renderChrome(route, authed);
   checkUpdate();   // เปลี่ยนหน้า → ตรวจรุ่น (เว้นช่วงอย่างน้อย 1 นาที)
 
-  if (['app', 'council', 'admin', 'lunch', 'buddy', 'buddyadmin'].includes(route) || route.startsWith('m-')) { if (!authed) return go('login'); }
+  if (['app', 'council', 'admin', 'lunch', 'buddy', 'buddyadmin', 'stats'].includes(route) || route.startsWith('m-')) { if (!authed) return go('login'); }
   // บุคลากรไม่มีข้อมูลนักเรียน → หน้าของนักเรียนพาไปหน้าบุคลากร
-  if (staff && (['app', 'password', 'buddy'].includes(route) || route.startsWith('m-') || (route === 'admin' && !session.can('admin'))
+  if (staff && (['app', 'password', 'buddy'].includes(route) || route.startsWith('m-') || ((route === 'admin' || route === 'stats') && !session.can('admin'))
     || ((route === 'council' || route === 'buddyadmin') && !session.can('council')) || (route === 'lunch' && !session.can('lunch')))) return go(session.staffHome());
-  if (authed && !staff && (route === 'admin' || route === 'lunch')) return go('app');
+  if (authed && !staff && (route === 'admin' || route === 'lunch' || route === 'stats')) return go('app');
   if (authed && state.mustChange && route !== 'password') return go('password');
 
   try {
