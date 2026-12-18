@@ -248,6 +248,16 @@ label.check input { width: 20px; height: 20px; accent-color: #DC2626; }
 .rs-row { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px dashed var(--line); }
 .rs-row:first-of-type { border-top: 0; }
 .rs-act { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.rs-main { flex: 1; min-width: 0; }
+.rs-pick { flex: none; display: grid; place-items: center; padding: 4px; cursor: pointer; }
+.rs-pick input, .rs-all input { width: 20px; height: 20px; accent-color: #1E3A8A; }
+.rs-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 10px; margin-bottom: 4px; background: #fff; border-radius: 14px; border: 1px solid var(--line); }
+.rs-all { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.rs-bulk-act { display: flex; gap: 6px; margin-left: auto; }
+.mini:disabled { opacity: .45; cursor: not-allowed; }
+.rs-many { gap: 8px; max-height: 40vh; overflow: auto; }
+.rs-many > div { display: flex; flex-direction: column; }
+.rs-many b { font-size: 1rem; }
 .rs-recent { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
 .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, .55); display: grid; place-items: center; padding: 18px; }
 .modal { width: 100%; max-width: 440px; background: #FFF9EE; border-radius: 24px; padding: 20px 20px 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); max-height: 92vh; overflow: auto; }

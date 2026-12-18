@@ -5,13 +5,14 @@
  *  1) นักเรียนกด "ลืมรหัสผ่าน?" กรอกเลขประจำตัวนักเรียน (หรือเลขประจำตัวประชาชน) → บันทึกคำขอ (public)
  *     ตอบข้อความเดียวกันเสมอ ไม่บอกว่ามีนักเรียนคนนี้หรือไม่ (กันการสุ่มเลข)
  *  2) สภานักเรียน (role council) หรือแอดมิน เห็นคำขอที่รออยู่ → นักเรียนมาแสดงตัวพร้อมบัตร → กดรีเซ็ต
+ *     แอดมินเลือกรีเซ็ต/ไม่อนุมัติได้ครั้งละหลายคำขอ (resetDoMany / resetRejectMany, ไม่เกิน MAX_BATCH)
  *  3) รีเซ็ต = ลบ hash เดิม ตั้ง reset=TRUE → นักเรียนเข้าด้วยวันเกิด 8 หลัก แล้วต้องตั้งรหัสใหม่
  *  ชีต ResetRequests: id, student_id, requested_at, status (pending|done|rejected), handled_by, handled_at
  *  ไม่เก็บ/ไม่ส่ง เลขประจำตัวประชาชน วันเกิด หรือรหัสผ่านใด ๆ ไปหน้าเว็บ
  * ============================================================
  */
 
-const RESET = { SHEET: 'ResetRequests', GLOBAL_PER_10MIN: 60, SHOW_DONE_DAYS: 3 };
+const RESET = { SHEET: 'ResetRequests', GLOBAL_PER_10MIN: 60, SHOW_DONE_DAYS: 3, MAX_BATCH: 50 };
 const RESET_MSG = 'บันทึกคำขอแล้ว กรุณาติดต่อสภานักเรียน พร้อมบัตรนักเรียนเพื่อยืนยันตัวตน';
 
 /** public: บันทึกคำขอ */
@@ -57,32 +58,92 @@ function resetList_() {
 
 /** รีเซ็ตรหัสผ่านตามคำขอ (ผู้ดำเนินการยืนยันตัวตนนักเรียนต่อหน้าแล้ว) */
 function resetDo_(actor, method, id) {
+  resetDoMany_(actor, method, [id], true);
+}
+
+/**
+ * รีเซ็ตหลายคำขอในครั้งเดียว (อ่านชีตครั้งเดียว ล็อกครั้งเดียว)
+ * strict = true (ทีละคน): คำขอไม่พบ/เป็นของตัวเอง → แจ้ง error · false: ข้ามแล้วนับใน skipped
+ */
+function resetDoMany_(actor, method, ids, strict) {
+  const want = resetIds_(ids);
   const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  lock.waitLock(20000);
   try {
     const t = sheetRows_(RESET.SHEET);
-    const req = t.rows.filter(r => r.id === String(id || '') && r.status === 'pending')[0];
-    if (!req) throw new AppError('BAD', 'ไม่พบคำขอนี้ หรือมีคนจัดการไปแล้ว');
-    if (req.student_id === actor) throw new AppError('FORBIDDEN', 'รีเซ็ตรหัสผ่านของตัวเองไม่ได้ ให้ผู้อื่นดำเนินการ');
-    const cred = getCredential_(req.student_id);
-    if (cred) credSheet_().getRange(cred.row, 2, 1, 6).setValues([['', '', 'TRUE', new Date(), credSheet_().getRange(cred.row, 6).getValue(), 'TRUE']]);
-    const found = findById_(req.student_id);
-    if (found && found.student._nid) clearFail_('fail:' + sha_(found.student._nid).slice(0, 24));
-    resetMark_(t, req, 'done', actor);
-    audit_(actor, 'password_reset', 'reset', method, req.student_id);
+    const head = resetHead_(t);
+    const reqs = [];
+    let skipped = 0;
+    want.forEach(id => {
+      const req = t.rows.filter(r => r.id === id && r.status === 'pending')[0];
+      if (!req) { if (strict) throw new AppError('BAD', 'ไม่พบคำขอนี้ หรือมีคนจัดการไปแล้ว'); skipped++; return; }
+      if (req.student_id === actor) { if (strict) throw new AppError('FORBIDDEN', 'รีเซ็ตรหัสผ่านของตัวเองไม่ได้ ให้ผู้อื่นดำเนินการ'); skipped++; return; }
+      reqs.push(req);
+    });
+    if (!reqs.length) return { done: 0, skipped: skipped };
+
+    // อ่าน Credentials + ทะเบียนครั้งเดียว
+    const csh = credSheet_();
+    const cDisp = csh.getDataRange().getDisplayValues(), cRaw = csh.getDataRange().getValues();
+    const credRow = {};
+    for (let i = 1; i < cDisp.length; i++) credRow[cDisp[i][0]] = i;
+    const need = {}, nid = {};
+    reqs.forEach(r => { need[r.student_id] = true; });
+    const mt = masterTable_();
+    mt.rows.forEach(row => {
+      const s = rowToStudent_(mt, row);
+      if (need[s.id] && s.status === CONFIG.ACTIVE_STATUS && s._nid) nid[s.id] = s._nid;
+    });
+
+    reqs.forEach(req => {
+      const i = credRow[req.student_id];
+      if (i !== undefined) csh.getRange(i + 1, 2, 1, 6).setValues([['', '', 'TRUE', new Date(), cRaw[i][5], 'TRUE']]);
+      if (nid[req.student_id]) clearFail_('fail:' + sha_(nid[req.student_id]).slice(0, 24));
+      resetMark_(t, req, 'done', actor, head);
+      audit_(actor, 'password_reset', 'reset', method, req.student_id);
+    });
+    return { done: reqs.length, skipped: skipped };
   } finally { lock.releaseLock(); }
 }
 
 function resetReject_(actor, method, id) {
-  const t = sheetRows_(RESET.SHEET);
-  const req = t.rows.filter(r => r.id === String(id || '') && r.status === 'pending')[0];
-  if (!req) return;
-  resetMark_(t, req, 'rejected', actor);
-  audit_(actor, 'reset_reject', 'reset', method, req.student_id);
+  resetRejectMany_(actor, method, [id]);
 }
 
-function resetMark_(t, req, status, actor) {
-  const h = t.sh.getRange(1, 1, 1, t.sh.getLastColumn()).getDisplayValues()[0];
+function resetRejectMany_(actor, method, ids) {
+  const want = resetIds_(ids);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const t = sheetRows_(RESET.SHEET);
+    const head = resetHead_(t);
+    let done = 0;
+    want.forEach(id => {
+      const req = t.rows.filter(r => r.id === id && r.status === 'pending')[0];
+      if (!req) return;
+      resetMark_(t, req, 'rejected', actor, head);
+      audit_(actor, 'reset_reject', 'reset', method, req.student_id);
+      done++;
+    });
+    return { done: done, skipped: want.length - done };
+  } finally { lock.releaseLock(); }
+}
+
+/** รายการ id ที่ไม่ซ้ำ (จำกัดครั้งละ RESET.MAX_BATCH) */
+function resetIds_(ids) {
+  const list = (Array.isArray(ids) ? ids : []).map(x => String(x || '').trim()).filter(Boolean);
+  const uniq = list.filter((x, i) => list.indexOf(x) === i);
+  if (!uniq.length) throw new AppError('BAD', 'ยังไม่ได้เลือกคำขอ');
+  if (uniq.length > RESET.MAX_BATCH) throw new AppError('BAD', 'เลือกได้ครั้งละไม่เกิน ' + RESET.MAX_BATCH + ' คำขอ');
+  return uniq;
+}
+
+function resetHead_(t) {
+  return t.sh.getRange(1, 1, 1, t.sh.getLastColumn()).getDisplayValues()[0];
+}
+
+function resetMark_(t, req, status, actor, head) {
+  const h = head || resetHead_(t);
   const set = (k, v) => { const c = h.indexOf(k); if (c >= 0) t.sh.getRange(req._row, c + 1).setValue(v); };
   set('status', status); set('handled_by', "'" + actor); set('handled_at', "'" + nowTh_());
 }
@@ -95,3 +156,14 @@ function councilResetReject_(s, p) { requireCouncil_(s); resetReject_(s.sid, s.m
 function staffResetList_(s) { requireRole_(s, 'council'); return resetList_(); }
 function staffResetDo_(s, p) { requireRole_(s, 'council'); resetDo_(s.sid, 'google', p.id); return resetList_(); }
 function staffResetReject_(s, p) { requireRole_(s, 'council'); resetReject_(s.sid, 'google', p.id); return resetList_(); }
+// แอดมินเท่านั้น: ทำหลายคำขอพร้อมกัน
+function adminResetDoMany_(s, p) {
+  requireRole_(s, 'admin');
+  const r = resetDoMany_(s.sid, 'google', p.ids, false);
+  return Object.assign(resetList_(), { done: r.done, skipped: r.skipped });
+}
+function adminResetRejectMany_(s, p) {
+  requireRole_(s, 'admin');
+  const r = resetRejectMany_(s.sid, 'google', p.ids);
+  return Object.assign(resetList_(), { done: r.done, skipped: r.skipped });
+}

@@ -29,10 +29,10 @@ function draw(msg = '') {
     <div class="section-head"><span class="head">ประกาศจากสภานักเรียน</span><span class="muted small">ดูอย่างเดียว</span></div>
     <section class="card">${annListHtml(data.council, true)}
       <p class="muted small">ต้องการซ่อน: แก้ status เป็น hidden ในชีต Announcements ของ Portal_DB</p></section>
-    ${resetSectionHtml()}
+    ${resetSectionHtml({ bulk: true })}
     ${staffLogout()}
   `);
-  bindResets(m => { draw(); $('#rsMsg').innerHTML = m; $('#rsBox').scrollIntoView({ block: 'center' }); });
+  bindResets(m => { draw(); $('#rsMsg').innerHTML = m; $('#rsBox').scrollIntoView({ block: 'center' }); }, { bulk: true });
   $('#aNew').addEventListener('click', () => { editAnn = {}; draw(); $('#aTitle').focus(); });
   document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
     editAnn = data.school.find(a => a.id === b.dataset.edit); draw(); $('#aTitle').focus();
