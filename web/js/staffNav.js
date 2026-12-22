@@ -6,6 +6,7 @@ import { esc, icon } from './ui.js';
 
 const MENUS = [
   { route: 'admin', role: 'admin', label: 'ประกาศจากโรงเรียน', icon: 'school' },
+  { route: 'papers', role: 'admin', label: 'ผลตรวจข้อสอบ', icon: 'paper' },
   { route: 'stats', role: 'admin', label: 'สถิติการใช้งาน', icon: 'chart' },
   { route: 'council', role: 'council', label: 'สภานักเรียน', icon: 'megaphone' },
   { route: 'buddyadmin', role: 'council', label: 'พี่รหัส-น้องรหัส', icon: 'heart' },

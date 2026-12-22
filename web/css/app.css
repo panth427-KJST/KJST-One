@@ -106,6 +106,7 @@ a { color: var(--navy); }
 .t-profile { background: #EDE9FE; color: #4C1D95; }
 .t-attendance { background: #D1FAE5; color: #064E3B; }
 .t-score { background: #DBEAFE; color: #1E3A8A; }
+.t-papers { background: #FEE2E2; color: #7F1D1D; }
 .t-shield { background: #FEF3C7; color: #78350F; }
 .t-timetable { background: #FFE4E6; color: #881337; }
 .tile.soon { background: transparent; border: 2px dashed #D6CFC0; color: var(--muted); cursor: default; }

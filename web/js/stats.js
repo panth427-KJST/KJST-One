@@ -14,7 +14,7 @@ import { staffNav, staffLogout } from './staffNav.js';
   document.head.appendChild(l);
 })();
 
-const MOD = { timetable: 'ตารางเรียน', profile: 'ข้อมูลของฉัน', score: 'ผลการเรียน', attendance: 'เวลาเรียน', exam: 'การสอบ', shield: 'ความประพฤติ' };
+const MOD = { timetable: 'ตารางเรียน', profile: 'ข้อมูลของฉัน', score: 'ผลการเรียน', attendance: 'เวลาเรียน', exam: 'การสอบ', shield: 'ความประพฤติ', papers: 'ผลตรวจข้อสอบ' };
 const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const dLabel = ymd => { const p = String(ymd).split('-'); return p.length === 3 ? `${Number(p[2])} ${TH_MON[Number(p[1]) - 1]}` : ymd; };
 const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);

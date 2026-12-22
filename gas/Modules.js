@@ -68,7 +68,7 @@ function bootstrap_(session) {
     try { summary = Modules.get(cfg.module_id).summary(s, cfg); }
     catch (e) { error = 'โหลดข้อมูลไม่สำเร็จ'; console.error(cfg.module_id + ': ' + e.message); }
     return { id: cfg.module_id, name: cfg.name, icon: cfg.icon, summary: summary, error: error };
-  });
+  }).filter(c => !(c.summary && c.summary.hide));   // โมดูลที่ยังไม่มีข้อมูลของคนนี้ = ไม่แสดงการ์ด
   // ระบบที่ยังไม่เปิด แสดงเป็นการ์ด "เร็ว ๆ นี้"
   const upcoming = moduleConfigs_()
     .filter(m => !m.enabled && gradeAllowed_(s.grade, m.grades))

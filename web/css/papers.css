@@ -1,0 +1,38 @@
+/* papers.css — ผลตรวจข้อสอบ (นักเรียน pp- · แอดมิน pa-) */
+.pp-wrap { display: flex; flex-direction: column; gap: 14px; }
+.pp-card { display: flex; flex-direction: column; gap: 12px; }
+.pp-card h3 { margin: 0; }
+.pp-new { font: 500 .75rem var(--head); background: #B91C1C; color: #fff; border-radius: 999px; padding: 2px 10px; }
+.pp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pp-total { white-space: nowrap; color: #B91C1C; font-family: var(--head); }
+.pp-total b { font-size: 2rem; font-weight: 600; line-height: 1; }
+.pp-img .btn { width: 100%; }
+.pp-img .btn svg { width: 20px; height: 20px; vertical-align: -4px; }
+.pp-zoom { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; cursor: zoom-in; }
+.pp-zoom img { display: block; width: 100%; height: auto; }
+.pp-rv { background: #F8F4EA; border-radius: 14px; padding: 10px 14px; overflow-wrap: anywhere; }
+.pp-wait { color: var(--gold-dk); font-weight: 600; }
+.pp-reply { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.pp-full { position: fixed; inset: 0; z-index: 60; background: #1E293B; display: flex; flex-direction: column; }
+.pp-bar { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; color: #fff; }
+.pp-bar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-bar button { font: 500 .95rem var(--head); min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: var(--navy); cursor: pointer; }
+.pp-scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
+.pp-scroll img { display: block; width: 100%; max-width: 900px; margin: 0 auto; height: auto; cursor: zoom-in; }
+.pp-full.big .pp-scroll img { width: 1240px; max-width: none; cursor: zoom-out; }
+
+.pa-scroll { overflow: auto; max-height: 50vh; }
+.pa-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.pa-table th { text-align: left; font-weight: 600; position: sticky; top: 0; background: #fff; }
+.pa-table th, .pa-table td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.pa-table small { display: block; }
+.pa-table small { color: var(--muted); }
+.pa-table .bad { background: #FEF2F2; color: #991B1B; }
+.pa-table .bad b { display: block; }
+.pa-btns { white-space: nowrap; }
+.pa-btns .mini + .mini { margin-left: 4px; }
+.pa-room { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.pa-act { display: flex; gap: 6px; align-items: center; }
+.pa-on { background: #D1FAE5; color: #065F46; }
+#pUp progress { width: 100%; height: 12px; }
+#pSel { width: 100%; font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; }
