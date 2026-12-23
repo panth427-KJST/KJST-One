@@ -59,6 +59,7 @@ const STAFF_ACTIONS = {
   statsGet: (s, p) => statsGet_(s, p),                    // สถิติการใช้งาน (admin)
   papersAdmin: (s, p) => papersAdmin_(s, p),              // ผลตรวจข้อสอบ (admin · Papers.js)
   paperSetAdd: (s, p) => paperSetAdd_(s, p),
+  paperRetakeAdd: (s, p) => paperRetakeAdd_(s, p),        // สอบซ่อม (PapersRetake.js)
   paperImport: (s, p) => paperImport_(s, p),
   paperUpload: (s, p) => paperUpload_(s, p),
   paperPreview: (s, p) => paperPreview_(s, p),

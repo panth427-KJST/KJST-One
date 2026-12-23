@@ -3,7 +3,7 @@
  *  Papers.js — ผลตรวจข้อสอบ: ส่วนจัดการของแอดมิน (#papers)
  * ============================================================
  *  ชีต (สร้างเองถ้ายังไม่มี):
- *    PaperSets    set_id, title, subject, items ("5,5" = คะแนนเต็มรายข้อ), folder_id, created_by, created_at, status
+ *    PaperSets    set_id, title, subject, items ("5,5" = คะแนนเต็มรายข้อ), folder_id, created_by, created_at, status, parent_id + cap (เฉพาะสอบซ่อม → PapersRetake.js)
  *    Papers       set_id, student_id, room, no, name, scores ("4.5,3"), total, file_id, status, viewed_at, updated_by, updated_at, published_at
  *    PaperReviews id, set_id, student_id, message, created_at, status (open/done), reply, handled_by, handled_at
  *  ภาพข้อสอบอยู่ใน Drive: KJST One / ผลตรวจข้อสอบ / <ชื่อชุด> แบบ "ส่วนตัว" เท่านั้น
@@ -98,7 +98,7 @@ function paperSetById_(id) {
 }
 
 function paperClearCache_(sids) {
-  if (sids.length) CacheService.getScriptCache().removeAll(sids.map(id => 'paper:' + id));
+  if (sids.length) CacheService.getScriptCache().removeAll(sids.map(id => PAPER_CACHE + id));
 }
 
 /* ==================== แอดมิน: ดู ==================== */
@@ -106,23 +106,35 @@ function paperClearCache_(sids) {
 /** รายการชุดข้อสอบ + รายชื่อของชุดที่เลือก */
 function papersAdmin_(session, p) {
   requireRole_(session, 'admin');
-  const sets = paperRows_('PaperSets').rows.filter(r => r.set_id && r.status !== 'removed').reverse();
+  const all = paperRows_('PaperSets').rows.filter(r => r.set_id && r.status !== 'removed');
+  // ชุดหลักใหม่สุดก่อน ตามด้วยสอบซ่อมของชุดนั้น
+  const sets = [];
+  all.filter(s => !s.parent_id).reverse().forEach(s => sets.push.apply(sets, [s].concat(paperTries_(all, s.set_id))));
   const papers = paperRows_('Papers').rows;
   const reviews = paperRows_('PaperReviews').rows;
   const want = String((p && p.set) || '');
   const cur = sets.filter(s => s.set_id === want)[0] || sets[0] || null;
+  const main = cur && cur.parent_id ? all.filter(s => s.set_id === cur.parent_id)[0] : null;
+  const first = cur ? paperFirstRows_(papers, cur) : {}, max = cur ? paperSum_(paperItems_(cur)) : 0;
+  const back = r => {   // เฉพาะชุดซ่อม: คะแนนเดิม + ที่คืนจากครั้งนี้
+    const f = main && first[r.student_id];
+    if (!f) return null;
+    const base = paperSum_(paperScores_(f.scores));
+    return { first: base, gain: paperGain_(base, paperSum_(paperItems_(main)), paperSum_(paperScores_(r.scores)), max, paperCap_(cur)) };
+  };
   return {
     limits: PAPER,
     sets: sets.map(s => ({
-      id: s.set_id, title: s.title, subject: s.subject,
+      id: s.set_id, title: s.title, subject: s.subject, round: paperRound_(all, s),
       n: papers.filter(r => r.set_id === s.set_id).length,
       open: reviews.filter(r => r.set_id === s.set_id && r.status === 'open').length
     })),
     current: cur ? {
       id: cur.set_id, title: cur.title, subject: cur.subject, items: paperItems_(cur),
+      round: paperRound_(all, cur), cap: main ? paperCap_(cur) : PAPER_CAP,
       rows: papers.filter(r => r.set_id === cur.set_id).map(r => ({
         id: r.student_id, room: r.room, no: r.no, name: r.name, scores: paperScores_(r.scores), total: r.total,
-        file: !!r.file_id, status: r.status, viewed: r.viewed_at
+        file: !!r.file_id, status: r.status, viewed: r.viewed_at, retake: back(r)
       })).sort((a, b) => a.room.localeCompare(b.room, 'th', { numeric: true }) || Number(a.no) - Number(b.no)),
       reviews: reviews.filter(r => r.set_id === cur.set_id).map(r => ({
         id: r.id, sid: r.student_id, message: r.message, at: r.created_at, status: r.status, reply: r.reply
@@ -147,16 +159,23 @@ function paperFind_(t, setId, sid) {
 
 /* ==================== แอดมิน: สร้างชุด / นำเข้า ==================== */
 
+function paperNewId_() { return 'P' + Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyMMddHHmmss'); }
+
+/** คะแนนเต็มรายข้อที่ครูพิมพ์ */
+function paperItemsInput_(v) {
+  const items = (Array.isArray(v) ? v : []).map(Number);
+  if (!items.length || items.length > PAPER.ITEMS_MAX || items.some(n => !(n > 0 && n <= 100))) {
+    throw new AppError('BAD', 'คะแนนเต็มรายข้อไม่ถูกต้อง (1–' + PAPER.ITEMS_MAX + ' ข้อ)');
+  }
+  return items;
+}
+
 function paperSetAdd_(session, p) {
   requireRole_(session, 'admin');
   const title = cleanText_(p.title, PAPER.TITLE_MAX, 'ชื่อแบบทดสอบ');
   const subject = cleanText_(p.subject, PAPER.SUBJECT_MAX, 'ชื่อวิชา');
   if (!title) throw new AppError('BAD', 'กรุณาใส่ชื่อแบบทดสอบ');
-  const items = (Array.isArray(p.items) ? p.items : []).map(Number);
-  if (!items.length || items.length > PAPER.ITEMS_MAX || items.some(n => !(n > 0 && n <= 100))) {
-    throw new AppError('BAD', 'คะแนนเต็มรายข้อไม่ถูกต้อง (1–' + PAPER.ITEMS_MAX + ' ข้อ)');
-  }
-  const id = 'P' + Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyMMddHHmmss');
+  const items = paperItemsInput_(p.items), id = paperNewId_();
   const folder = driveSubfolder_(PAPER.FOLDER).createFolder(title + ' (' + id + ')');
   paperLock_(() => paperAppend_(paperRows_('PaperSets'), {
     set_id: id, title: paperText_(title), subject: paperText_(subject), items: "'" + items.join(','),
@@ -180,6 +199,7 @@ function paperImport_(session, p) {
   const t = masterTable_();
   t.rows.forEach(r => { const s = rowToStudent_(t, r); if (s.status === CONFIG.ACTIVE_STATUS) byId[paperSid_(s.id)] = s; });
 
+  const first = paperFirstRows_(set.parent_id ? paperRows_('Papers').rows : [], set);
   const seen = {};
   const list = rows.map(r => {
     const id = paperSid_(r.id), s = byId[id], sc = (Array.isArray(r.scores) ? r.scores : []).map(Number);
@@ -187,6 +207,7 @@ function paperImport_(session, p) {
     if (!s) problem = 'ไม่พบรหัสในทะเบียน';
     else if (seen[id]) problem = 'รหัสซ้ำ';
     else if (sc.length !== max.length || sc.some((n, i) => !(n >= 0 && n <= max[i]))) problem = 'คะแนนไม่ครบ/เกินคะแนนเต็ม';
+    else if (set.parent_id && !first[id]) problem = 'ไม่มีคะแนนครั้งแรกในชุดหลัก';
     seen[id] = true;
     return { id: id, name: s ? s.prefix + s.first + ' ' + s.last : '', room: s ? s.classRoom : '', no: s ? s.number : '', scores: sc, total: paperSum_(sc), problem: problem };
   });
@@ -259,6 +280,10 @@ function paperPublish_(session, p) {
     rows = t.rows.filter(r => r.set_id === set.set_id && r.room === room);
     if (!rows.length) throw new AppError('BAD', 'ไม่พบห้องนี้ในชุดข้อสอบ');
     const lack = rows.filter(r => !r.file_id || !r.scores);
+    if (on && set.parent_id) {
+      const first = paperFirstRows_(t.rows, set), wait = rows.filter(r => !first[r.student_id] || first[r.student_id].status !== 'published');
+      if (wait.length) throw new AppError('BAD', 'เผยแพร่ผลครั้งแรกของห้องนี้ก่อน (เลขที่ ' + wait.map(r => r.no).join(', ') + ')');
+    }
     if (on && lack.length) throw new AppError('BAD', 'ยังเผยแพร่ไม่ได้: ขาดภาพหรือคะแนน เลขที่ ' + lack.map(r => r.no).join(', '));
     rows.forEach(r => paperSet_(t, r, { status: on ? 'published' : 'draft', published_at: on ? "'" + nowTh_() : '' }));
   });

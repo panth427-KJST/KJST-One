@@ -11,11 +11,11 @@ import { confirmThen } from './annEditor.js';
 import { zoomImage } from './modules/papers.js';
 
 const IMG_MAX = 1754, IMG_Q = 0.75, PARALLEL = 3;   // A4 ที่ 150 dpi อ่านลายมือได้ ราว 250 KB
-let data = null, creating = false, check = null, busy = false;
+let data = null, creating = false, adding = false, check = null, busy = false;
 
 export async function viewPapersAdmin() {
   setView(loading());
-  creating = false; check = null;
+  creating = adding = false; check = null;
   data = await call('papersAdmin');
   draw();
 }
@@ -45,6 +45,9 @@ export function parseScores(text, nItems) {
   });
 }
 
+const n2 = n => String(Math.round(Number(n) * 100) / 100);
+const setName = s => (s.round ? `${s.title} · ซ่อมครั้งที่ ${s.round}` : s.title);
+
 /* ==================== หน้าจอ ==================== */
 
 function draw(msg = '') {
@@ -54,7 +57,7 @@ function draw(msg = '') {
     <div class="section-head"><span class="head">ผลตรวจข้อสอบ</span><button class="mini" id="pNew">+ ชุดใหม่</button></div>
     <div id="pMsg">${msg}</div>
     ${creating || !data.sets.length ? newForm() : ''}
-    ${data.sets.length > 1 ? `<label for="pSel">ชุดข้อสอบ</label><select id="pSel">${data.sets.map(s => `<option value="${esc(s.id)}" ${c && s.id === c.id ? 'selected' : ''}>${esc(s.title)}${s.open ? ` (ขอตรวจทาน ${s.open})` : ''}</option>`).join('')}</select>` : ''}
+    ${data.sets.length > 1 ? `<label for="pSel">ชุดข้อสอบ</label><select id="pSel">${data.sets.map(s => `<option value="${esc(s.id)}" ${c && s.id === c.id ? 'selected' : ''}>${s.round ? '↳ ' : ''}${esc(setName(s))}${s.open ? ` (ขอตรวจทาน ${s.open})` : ''}</option>`).join('')}</select>` : ''}
     ${c ? current(c) : ''}
     ${staffLogout()}`);
   bind(c);
@@ -70,11 +73,20 @@ function newForm() {
   </form>`;
 }
 
+function retakeForm(c) {
+  return `<form class="form" id="pRForm" novalidate>
+    <label for="pRItems">คะแนนเต็มรายข้อของชุดซ่อม (คั่นด้วย ,)</label><input id="pRItems" value="${esc(c.items.join(', '))}">
+    <label for="pRCap">คืนคะแนนสูงสุดกี่ % ของคะแนนที่ถูกหักครั้งแรก</label><input id="pRCap" type="number" min="1" max="100" value="${esc(c.cap)}">
+    <button class="btn btn-navy" type="submit">สร้างชุดสอบซ่อม</button>
+  </form>`;
+}
+
 function current(c) {
   const rooms = [...new Set(c.rows.map(r => r.room))];
   const openRv = c.reviews.filter(r => r.status === 'open'), who = Object.fromEntries(c.rows.map(r => [r.id, r]));
   return `
-    <section class="card"><h3>${esc(c.title)}</h3><div class="muted small">${esc(c.subject)} · ${c.items.length} ข้อ เต็ม ${c.items.reduce((a, b) => a + b, 0)} คะแนน</div></section>
+    <section class="card"><h3>${esc(setName(c))}</h3><div class="muted small">${esc(c.subject)} · ${c.items.length} ข้อ เต็ม ${c.items.reduce((a, b) => a + b, 0)} คะแนน${c.round ? ` · คืนไม่เกิน ${esc(c.cap)}% ของคะแนนที่ถูกหักครั้งแรก` : ''}</div>
+      ${c.round ? '<p class="small">ใส่คะแนนดิบของชุดซ่อม ระบบคิดคะแนนหลังซ่อมให้เอง คนขาดสอบไม่ต้องใส่</p>' : adding ? retakeForm(c) : '<button class="mini" id="pRetake">+ เพิ่มสอบซ่อม</button>'}</section>
     ${openRv.length ? `<div class="section-head"><span class="head">ขอให้ตรวจทาน (${openRv.length})</span></div>${openRv.map(r => {
       const s = who[r.sid];
       return `<section class="card form"><div><b>${esc(s ? `${s.name} ${s.room} เลขที่ ${s.no}` : r.sid)}</b> <span class="muted small">${esc(r.at)}</span></div>
@@ -114,8 +126,9 @@ function roomHtml(c, room) {
   return `<section class="card">
     <div class="pa-room"><div><b>${esc(room)}</b> <span class="muted small">${rows.length} คน · ${noFile ? `ขาดภาพ ${noFile}` : 'ภาพครบ'}${some ? ` · เปิดดูแล้ว ${viewed}` : ''}</span></div>
       <div class="pa-act"><span class="st ${pub ? 'pa-on' : 'st-pend'}">${pub ? 'เผยแพร่แล้ว' : some ? 'เผยแพร่บางคน' : 'ฉบับร่าง'}</span>${pub ? '' : btn(true)}${some ? btn(false) : ''}</div></div>
-    <details><summary>รายชื่อ</summary><div class="pa-scroll"><table class="pa-table"><thead><tr><th>เลขที่</th><th>ชื่อ</th><th>คะแนน</th><th></th></tr></thead><tbody>${rows.map(r =>
+    <details><summary>รายชื่อ</summary><div class="pa-scroll"><table class="pa-table"><thead><tr><th>เลขที่</th><th>ชื่อ</th><th>คะแนน</th>${c.round ? '<th>หลังซ่อม</th>' : ''}<th></th></tr></thead><tbody>${rows.map(r =>
       `<tr><td>${esc(r.no)}</td><td>${esc(r.name)}<small>${esc(r.id)}</small></td><td class="pa-btns">${esc(r.scores.join(' + '))} = <b>${esc(r.total)}</b></td>
+        ${c.round ? `<td class="pa-btns">${r.retake ? `${esc(n2(r.retake.first))} + ${esc(n2(r.retake.gain))} = <b>${esc(n2(r.retake.first + r.retake.gain))}</b>` : '–'}</td>` : ''}
         <td class="pa-btns">${r.file ? `<button class="mini" data-view="${esc(r.id)}">ดูภาพ</button>` : '<span class="muted small">ไม่มีภาพ</span>'}<button class="mini danger" data-rm="${esc(r.id)}">ลบ</button></td></tr>`).join('')}</tbody></table></div></details>
   </section>`;
 }
@@ -129,7 +142,13 @@ function bind(c) {
     const items = $('#pItems').value.split(/[,\s]+/).filter(Boolean).map(Number);
     act(e.submitter, 'paperSetAdd', { title: $('#pTitle').value, subject: $('#pSub').value, items }, 'สร้างชุดแล้ว วางคะแนนต่อได้เลย', () => { creating = false; });
   });
-  $('#pSel')?.addEventListener('change', async e => { check = null; await act(null, 'papersAdmin', { set: e.target.value }, ''); });
+  $('#pRetake')?.addEventListener('click', () => { adding = true; draw(); $('#pRItems').focus(); });
+  $('#pRForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const items = $('#pRItems').value.split(/[,\s]+/).filter(Boolean).map(Number);
+    act(e.submitter, 'paperRetakeAdd', { parent: c.id, items, cap: Number($('#pRCap').value) }, 'สร้างชุดสอบซ่อมแล้ว วางคะแนนดิบของชุดซ่อมต่อได้เลย', () => { adding = false; });
+  });
+  $('#pSel')?.addEventListener('change', async e => { check = null; adding = false; await act(null, 'papersAdmin', { set: e.target.value }, ''); });
   if (!c) return;
   $('#pCheck').addEventListener('click', async e => {
     const btn = e.target;

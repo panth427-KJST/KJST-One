@@ -28,7 +28,7 @@ const PORTAL_TABS = {
   BuddyHearts: ['round', 'mentee_id', 'mentor_id', 'care', 'talk', 'hint', 'total', 'created_at'],
   BuddyPops: ['student_id', 'total', 'day', 'today', 'redeemed', 'last_ms', 'updated_at', 'legacy'],
   BuddyPopHearts: ['round', 'mentee_id', 'mentor_id', 'hearts', 'updated_at'],
-  PaperSets: ['set_id', 'title', 'subject', 'items', 'folder_id', 'created_by', 'created_at', 'status'],
+  PaperSets: ['set_id', 'title', 'subject', 'items', 'folder_id', 'created_by', 'created_at', 'status', 'parent_id', 'cap'],
   Papers: ['set_id', 'student_id', 'room', 'no', 'name', 'scores', 'total', 'file_id', 'status', 'viewed_at', 'updated_by', 'updated_at', 'published_at'],
   PaperReviews: ['id', 'set_id', 'student_id', 'message', 'created_at', 'status', 'reply', 'handled_by', 'handled_at']
 };
@@ -39,7 +39,7 @@ const TEXT_COLUMNS = {
   Roles: ['A:A'], Greetings: ['A:A', 'E:E'], Announcements: ['A:A', 'D:F'], SchoolNews: ['A:A', 'D:F'], Lunch: ['A:A', 'F:F'], ResetRequests: ['A:C', 'E:F'],
   BuddyPairs: ['A:B'], BuddyHints: ['A:A', 'C:D', 'F:F', 'I:I'], BuddyHearts: ['B:C', 'H:H'],
   BuddyPops: ['A:A', 'C:C', 'G:G'], BuddyPopHearts: ['B:C', 'E:E'],
-  PaperSets: ['A:D', 'F:G'], Papers: ['A:C', 'F:F', 'J:M'], PaperReviews: ['A:E', 'G:I']
+  PaperSets: ['A:D', 'F:G', 'I:I'], Papers: ['A:C', 'F:F', 'J:M'], PaperReviews: ['A:E', 'G:I']
 };
 
 const DEFAULT_SETTINGS = [

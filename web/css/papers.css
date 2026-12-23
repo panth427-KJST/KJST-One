@@ -6,6 +6,17 @@
 .pp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .pp-total { white-space: nowrap; color: #B91C1C; font-family: var(--head); }
 .pp-total b { font-size: 2rem; font-weight: 600; line-height: 1; }
+.pp-total { text-align: right; }
+.pp-after { font: 500 .8rem var(--head); }
+.pp-tries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pp-tries li { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.pp-try { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pp-score { font: 600 1.25rem var(--head); color: var(--navy); white-space: nowrap; }
+.pp-score span { font-size: .9rem; font-weight: 500; }
+.pp-best { background: #D1FAE5; color: #065F46; border-radius: 999px; padding: 1px 8px; font-weight: 600; white-space: nowrap; }
+.pp-how { margin: 0; background: #F8F4EA; border-radius: 14px; padding: 10px 14px; }
+.pp-how .small { display: block; }
+.pp-card select { width: 100%; font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; }
 .pp-img .btn { width: 100%; }
 .pp-img .btn svg { width: 20px; height: 20px; vertical-align: -4px; }
 .pp-zoom { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; cursor: zoom-in; }
