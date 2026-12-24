@@ -108,9 +108,13 @@ export function zoomImage(src, title) {
   const close = () => { d.remove(); document.removeEventListener('keydown', key); window.removeEventListener('hashchange', close); if (back?.isConnected) back.focus(); };
   const key = e => { if (e.key === 'Escape') close(); };
   const z = d.querySelector('[data-z]');
-  const toggle = () => { const big = d.classList.toggle('big'); z.textContent = big ? 'พอดีจอ' : 'ขยาย'; };
+  const img = d.querySelector('img');
+  const toggle = () => {
+    const big = d.classList.toggle('big'); z.textContent = big ? 'พอดีจอ' : 'ขยาย';
+    img.style.width = big && img.naturalWidth > 1240 ? img.naturalWidth + 'px' : '';   // ภาพรวมหลายหน้า ขยายเท่าขนาดจริง
+  };
   z.addEventListener('click', toggle);
-  d.querySelector('img').addEventListener('click', toggle);
+  img.addEventListener('click', toggle);
   d.querySelector('[data-x]').addEventListener('click', close);
   document.addEventListener('keydown', key);
   window.addEventListener('hashchange', close);

@@ -10,7 +10,16 @@ import { shrinkImage } from './picker.js';
 import { confirmThen } from './annEditor.js';
 import { zoomImage } from './modules/papers.js';
 
-const IMG_MAX = 1754, IMG_Q = 0.75, PARALLEL = 3;   // A4 ที่ 150 dpi อ่านลายมือได้ ราว 250 KB
+const IMG_MAX = 3508, IMG_Q = 0.75, PARALLEL = 3;   // ภาพรวม 4 หน้า (2×2) = หน้าละราว 120 dpi อ่านลายมือได้ ราว 1 MB
+const IMG_CHARS = 2.5e6;   // ความยาว data URL ≈ 1.88 MB (เซิร์ฟเวอร์รับไม่เกิน 2 MB: IMG_MAX_BYTES ใน gas/Drive.js)
+
+/** ย่อภาพข้อสอบ ถ้ายังใหญ่เกินที่เซิร์ฟเวอร์รับ ลดคุณภาพลงทีละขั้น */
+async function paperJpeg(file) {
+  let out = '';
+  for (const q of [IMG_Q, 0.6, 0.45]) { out = await shrinkImage(file, IMG_MAX, q); if (out.length <= IMG_CHARS) break; }
+  return out;
+}
+
 let data = null, creating = false, adding = false, check = null, busy = false;
 
 export async function viewPapersAdmin() {
@@ -218,7 +227,7 @@ async function upload(c, files) {
     for (let j = jobs.shift(); j; j = jobs.shift()) {
       let err = null;
       for (let k = 0; k < 2; k++) {
-        try { await call('paperUpload', { set: c.id, id: j.id, image: await shrinkImage(j.f, IMG_MAX, IMG_Q) }); err = null; break; }
+        try { await call('paperUpload', { set: c.id, id: j.id, image: await paperJpeg(j.f) }); err = null; break; }
         catch (e) { err = e; if (e.code === 'AUTH' || e.code === 'SHARED') { jobs.length = 0; break; } }
       }
       if (err) fail.push(`${j.f.name}: ${err.message}`); else done++;
